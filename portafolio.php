@@ -23,6 +23,7 @@ $aviso = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
+<<<<<<< HEAD
     $accion = $_POST['accion'] ?? 'crear';
     $id = (int) ($_POST['id'] ?? 0);
 
@@ -74,6 +75,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $aviso = 'Entrada del portafolio agregada.';
             }
         }
+=======
+
+    $titulo = trim($_POST['titulo'] ?? '');
+    $descripcion = trim($_POST['descripcion'] ?? '');
+    $textoAlt = trim($_POST['texto_alt'] ?? '');
+    $imagenUrl = trim($_POST['imagen_url'] ?? '');
+
+    $v = (new Validador())->requerido('titulo', $titulo)->minimo('titulo', $titulo, 3);
+    $errores = $v->errores();
+
+    $imagen = Imagen::normalizar($imagenUrl);
+    try {
+        if (isset($_FILES['imagen'])) {
+            $subida = Imagen::guardar($_FILES['imagen'], 'portafolio');
+            if ($subida !== null) {
+                $imagen = $subida;
+            }
+        }
+    } catch (RuntimeException $e) {
+        $errores['imagen'] = $e->getMessage();
+    }
+
+    if ($imagenUrl !== '' && $imagen === null && !isset($errores['imagen'])) {
+        $errores['imagen'] = 'URL de imagen no válida.';
+    }
+
+    if (!$errores) {
+        if ($textoAlt === '') {
+            $textoAlt = $titulo;
+        }
+
+        $pdo->prepare(
+            'INSERT INTO portafolio (profesional_id, titulo, descripcion, imagen, texto_alt, visible, solicitud_id)
+             VALUES (?, ?, ?, ?, ?, 1, NULL)'
+        )->execute([$profesionalId, $titulo, $descripcion, $imagen, $textoAlt]);
+
+        $aviso = 'Imagen del portafolio agregada.';
+        $_POST = [];
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     }
 }
 
@@ -99,15 +139,24 @@ function pe(?string $s): string
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<<<<<<< HEAD
 
 <?php require __DIR__ . '/partials/nav_profesional.php'; ?>
 <main class="panel">
   <h1>Portafolio</h1>
   <p class="nota">Agrega trabajos y fotos. JPG/PNG/WebP/GIF máx. 5 MB o URL https. Editar no borra imagen si no subes una nueva.</p>
+=======
+<?php require __DIR__ . '/partials/nav_profesional.php'; ?>
+<main class="panel">
+  <h1>Portafolio</h1>
+  <p class="nota">Agrega trabajos y fotos. Puedes subir JPG, PNG, WebP o GIF (máx. 5 MB) o pegar una URL https.</p>
+
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
   <?php if ($aviso): ?><p class="exito"><?= pe($aviso) ?></p><?php endif; ?>
   <?php foreach ($errores as $e): ?><p class="error"><?= pe($e) ?></p><?php endforeach; ?>
 
   <section class="tarjeta">
+<<<<<<< HEAD
     <h2>Agregar</h2>
     <form method="post" enctype="multipart/form-data" class="formulario">
       <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
@@ -118,15 +167,42 @@ function pe(?string $s): string
       <label>O URL https <input type="url" name="imagen_url"></label>
       <label>Texto alternativo <input name="texto_alt" maxlength="160"></label>
       <button class="btn">Agregar</button>
+=======
+    <form method="post" enctype="multipart/form-data" class="formulario">
+      <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+      <label>Título del trabajo
+        <input name="titulo" required minlength="3" value="<?= pe($_POST['titulo'] ?? '') ?>">
+      </label>
+      <label>Descripción
+        <textarea name="descripcion" rows="4"><?= pe($_POST['descripcion'] ?? '') ?></textarea>
+      </label>
+      <label>Subir imagen
+        <input type="file" name="imagen" accept="image/jpeg,image/png,image/webp,image/gif">
+      </label>
+      <label>O pegar URL de imagen (https://...)
+        <input type="url" name="imagen_url" value="<?= pe($_POST['imagen_url'] ?? '') ?>">
+      </label>
+      <label>Texto alternativo (accesibilidad)
+        <input name="texto_alt" maxlength="160" value="<?= pe($_POST['texto_alt'] ?? '') ?>">
+      </label>
+      <button class="btn">Agregar al portafolio</button>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     </form>
   </section>
 
   <h2>Mi portafolio</h2>
+<<<<<<< HEAD
   <?php if (!$portafolio): ?><p class="vacio">Todavía no hay trabajos.</p><?php else: ?>
+=======
+  <?php if (!$portafolio): ?>
+    <p class="vacio">Todavía no hay trabajos.</p>
+  <?php else: ?>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     <ul class="lista-perfiles portafolio-grid">
       <?php foreach ($portafolio as $item): ?>
         <li class="tarjeta">
           <?php if (!empty($item['imagen'])): ?>
+<<<<<<< HEAD
             <a class="image-zoom" href="<?= pe(Imagen::url($item['imagen'])) ?>" data-lightbox data-caption="<?= pe($item['titulo']) ?>">
               <img src="<?= pe(Imagen::url($item['imagen'])) ?>" alt="<?= pe($item['texto_alt'] ?? $item['titulo']) ?>" loading="lazy">
             </a>
@@ -152,11 +228,20 @@ function pe(?string $s): string
             <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
             <button class="btn mini peligro">Eliminar</button>
           </form>
+=======
+            <img src="<?= pe(Imagen::url($item['imagen'])) ?>" alt="<?= pe($item['texto_alt'] ?? $item['titulo']) ?>" loading="lazy">
+          <?php endif; ?>
+          <h3><?= pe($item['titulo']) ?></h3>
+          <p class="resumen"><?= pe($item['descripcion'] ?? '') ?></p>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
         </li>
       <?php endforeach; ?>
     </ul>
   <?php endif; ?>
 </main>
+<<<<<<< HEAD
 <?php require __DIR__ . '/partials/lightbox.php'; ?>
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 </body>
 </html>

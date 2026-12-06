@@ -82,6 +82,7 @@ function e(?string $s): string
 {
     return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 }
+<<<<<<< HEAD
 
 /** Devuelve término normalizado + sinónimos para búsqueda no exacta. */
 function servibarrio_terminos_busqueda(string $q): array
@@ -123,6 +124,8 @@ function servibarrio_terminos_busqueda(string $q): array
     $terminos = array_values(array_unique(array_filter(array_map('trim', $terminos))));
     return array_slice($terminos, 0, 12);
 }
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 ?>
 <!doctype html>
 <html lang="es">
@@ -135,6 +138,7 @@ function servibarrio_terminos_busqueda(string $q): array
 </head>
 <body class="home">
 
+<<<<<<< HEAD
 
 
 <header class="header-index header-role" data-role="index">
@@ -171,6 +175,26 @@ function servibarrio_terminos_busqueda(string $q): array
     </nav>
   </details>
   </div>
+=======
+<header>
+  <a class="marca" href="index.php">ServiBarrio</a>
+  <nav>
+    <?php if ($u): ?>
+      <?php if ($u['rol'] === 'vecino'): ?>
+        <a href="mis-solicitudes.php">Mis solicitudes</a>
+      <?php elseif ($u['rol'] === 'profesional'): ?>
+        <a href="bandeja_solicitudes.php">Mis solicitudes</a>
+      <?php else: ?>
+        <a href="admin/index.php">Panel</a>
+      <?php endif; ?>
+      <a href="mi-cuenta.php">Mi cuenta</a>
+      <a href="logout.php">Salir</a>
+    <?php else: ?>
+      <a href="login.php">Iniciar sesión</a>
+      <a class="btn pequeno" href="registro.php">Crear cuenta</a>
+    <?php endif; ?>
+  </nav>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 </header>
 
 <main>
@@ -278,7 +302,11 @@ function servibarrio_terminos_busqueda(string $q): array
 
 <?php require __DIR__ . '/partials/lightbox.php'; ?>
 <footer>
+<<<<<<< HEAD
   <a href="inicio.php">Inicio</a> · <a href="miembros.php">Miembros</a> · <a href="terminos.php">Términos</a> · <a href="privacidad.php">Privacidad</a>
+=======
+  <a href="terminos.php">Términos</a> · <a href="privacidad.php">Privacidad</a>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
   <p style="margin:.5rem 0 0">ServiBarrio · UTP Ingeniería Web</p>
 </footer>
 

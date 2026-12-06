@@ -39,9 +39,16 @@ final class Auth
 
     public static function exigirSesion(): void
     {
+<<<<<<< HEAD
         $u = self::usuario();
         if (!$u) {
             self::redirigirLogin();
+=======
+        if (!self::usuario()) {
+            $volver = $_SERVER['REQUEST_URI'] ?? 'index.php';
+            header('Location: ' . self::baseUrl() . '/login.php?volver=' . urlencode($volver));
+            exit;
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
         }
 
         // Refresca estado y rol como máximo una vez por minuto: si el admin

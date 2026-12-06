@@ -24,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $resultado = $_POST['resultado'] ?? 'aprobado';
 
+<<<<<<< HEAD
     if ($resultado === 'aprobado') {
         $pdo->beginTransaction();
         try {
@@ -40,6 +41,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ->execute([$o['id'], 'retencion', $o['monto'], 'Simulación de pasarela aprobada']);
             }
             // Si ya estaba retenido, no se inserta segundo movimiento ni se cancela.
+=======
+    if ($resultado === 'aprobado' && $o['estado'] === 'pendiente') {
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare('UPDATE ordenes_pago SET estado = ?, retenido_en = NOW() WHERE id = ?')
+                ->execute(['retenido', $o['id']]);
+            $pdo->prepare('INSERT INTO movimientos_pago (orden_id, tipo, monto, nota) VALUES (?, ?, ?, ?)')
+                ->execute([$o['id'], 'retencion', $o['monto'], 'Simulación de pasarela aprobada']);
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
             $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
@@ -48,6 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw $e;
         }
         header('Location: solicitud_detalle.php?id=' . (int) $o['solicitud_id'] . '&pago=ok');
+<<<<<<< HEAD
     } elseif ($resultado === 'rechazado') {
         // Rechazo solo aplica a pendiente; no cancela una orden retenida.
         $pdo->prepare('UPDATE ordenes_pago SET estado = ? WHERE id = ? AND estado = ?')
@@ -56,6 +67,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         http_response_code(400);
         exit('Resultado de pago no válido.');
+=======
+    } else {
+        $pdo->prepare('UPDATE ordenes_pago SET estado = ? WHERE id = ?')->execute(['cancelado', $o['id']]);
+        header('Location: solicitud_detalle.php?id=' . (int) $o['solicitud_id'] . '&pago=fallido');
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     }
     exit;
 }
@@ -69,10 +85,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="auth">
+<<<<<<< HEAD
 <div class="auth-topbar"><?php require __DIR__ . '/partials/back.php'; ?></div>
 <a class="auth-brand sb-brand" href="inicio.php"><img class="sb-brand-logo" src="img/icons/logo_servibarrio.png" alt="" width="44" height="44"><span>ServiBarrio</span></a>
 
 
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 <main class="caja-auth">
   <h1>Pago en modo prueba</h1>
   <p>Orden <strong><?= htmlspecialchars($o['referencia']) ?></strong></p>

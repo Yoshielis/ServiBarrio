@@ -14,6 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $uid = (int) ($_POST['id'] ?? 0);
     $accion = $_POST['accion'] ?? '';
     if ($uid && $uid !== (int) $u['id']) {
+<<<<<<< HEAD
         $existe = $pdo->prepare('SELECT id, rol FROM usuarios WHERE id = ?');
         $existe->execute([$uid]);
         $objetivo = $existe->fetch();
@@ -21,6 +22,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$objetivo) {
             $aviso = 'El usuario ya no existe.';
         } elseif ($accion === 'desactivar') {
+=======
+        if ($accion === 'desactivar') {
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
             $pdo->prepare('UPDATE usuarios SET activo = 0 WHERE id = ?')->execute([$uid]);
             Contacto::auditar($uid, 'desactivado_por_admin', 'admin ' . $u['id']);
             $aviso = 'Usuario desactivado.';
@@ -28,6 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare('UPDATE usuarios SET activo = 1 WHERE id = ?')->execute([$uid]);
             Contacto::auditar($uid, 'reactivado_por_admin', 'admin ' . $u['id']);
             $aviso = 'Usuario reactivado.';
+<<<<<<< HEAD
         } elseif ($accion === 'eliminar') {
             // El historial (solicitudes, pagos, reseñas) se borra en cascada:
             // por eso solo se elimina si el admin lo confirma y nunca a otro admin.
@@ -75,10 +80,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
         $aviso = 'No puedes cambiar tu propia cuenta desde aquí.';
+=======
+        }
+    } else {
+        $aviso = 'No puedes desactivar tu propia cuenta.';
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     }
 }
 
 $q = trim($_GET['q'] ?? '');
+<<<<<<< HEAD
 $rol = $_GET['rol'] ?? 'todos';
 $roles = ['todos', 'vecino', 'profesional', 'admin'];
 if (!in_array($rol, $roles, true)) $rol = 'todos';
@@ -105,6 +116,18 @@ $stats = ['vecino' => 0, 'profesional' => 0, 'admin' => 0];
 foreach ($pdo->query('SELECT rol, COUNT(*) AS total FROM usuarios GROUP BY rol')->fetchAll() as $row) {
     $stats[$row['rol']] = (int) $row['total'];
 }
+=======
+$sql = 'SELECT id, nombre, email, telefono, rol, email_confirmado, activo, creado_en FROM usuarios';
+$params = [];
+if ($q !== '') {
+    $sql .= ' WHERE nombre LIKE ? OR email LIKE ?';
+    $params = ["%$q%", "%$q%"];
+}
+$sql .= ' ORDER BY id DESC LIMIT 200';
+$st = $pdo->prepare($sql);
+$st->execute($params);
+$usuarios = $st->fetchAll();
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 ?>
 <!doctype html>
 <html lang="es">
@@ -115,13 +138,17 @@ foreach ($pdo->query('SELECT rol, COUNT(*) AS total FROM usuarios GROUP BY rol')
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 <?php require __DIR__ . '/../partials/nav_admin.php'; ?>
 <main class="panel">
   <h1>Usuarios</h1>
   <?php if ($aviso): ?><p class="exito"><?= htmlspecialchars($aviso) ?></p><?php endif; ?>
 
+<<<<<<< HEAD
   <section class="tarjeta" aria-labelledby="seccion-usuarios">
     <h2 id="seccion-usuarios">Usuarios y roles</h2>
     <p class="tarjeta-nota">
@@ -144,31 +171,47 @@ foreach ($pdo->query('SELECT rol, COUNT(*) AS total FROM usuarios GROUP BY rol')
       <a class="btn secundario" href="usuarios.php">Limpiar</a>
     </form>
   </section>
+=======
+  <form method="get" class="buscador">
+    <input type="search" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="Nombre o correo">
+    <button class="btn">Buscar</button>
+  </form>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 
   <table class="tabla">
     <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Confirmado</th><th>Estado</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($usuarios as $x): ?>
       <tr>
+<<<<<<< HEAD
         <td>
           <strong><?= htmlspecialchars($x['nombre']) ?></strong>
           <small>ID <?= (int) $x['id'] ?> · <?= htmlspecialchars($x['telefono'] ?? 'Sin teléfono') ?></small>
           <small>Creado <?= htmlspecialchars(date('d/m/Y', strtotime($x['creado_en']))) ?></small>
         </td>
+=======
+        <td><?= htmlspecialchars($x['nombre']) ?></td>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
         <td><?= htmlspecialchars($x['email']) ?></td>
         <td><?= htmlspecialchars($x['rol']) ?></td>
         <td><?= $x['email_confirmado'] ? 'Sí' : 'No' ?></td>
         <td><?= $x['activo'] ? 'Activo' : 'Inactivo' ?></td>
+<<<<<<< HEAD
         <td class="admin-actions">
           <?php if ((int) $x['id'] === (int) $u['id']): ?>
             <span class="meta">Tu cuenta</span>
           <?php else: ?>
           <form method="post" class="acciones-admin">
+=======
+        <td>
+          <form method="post" class="inline">
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
             <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
             <input type="hidden" name="id" value="<?= (int) $x['id'] ?>">
             <button class="btn mini" name="accion" value="<?= $x['activo'] ? 'desactivar' : 'reactivar' ?>">
               <?= $x['activo'] ? 'Desactivar' : 'Reactivar' ?>
             </button>
+<<<<<<< HEAD
             <label class="sr-only" for="rol-<?= (int) $x['id'] ?>">Nuevo rol</label>
             <select id="rol-<?= (int) $x['id'] ?>" name="nuevo_rol">
               <?php foreach (['vecino', 'profesional', 'admin'] as $r): ?>
@@ -180,6 +223,9 @@ foreach ($pdo->query('SELECT rol, COUNT(*) AS total FROM usuarios GROUP BY rol')
                     onclick="return confirm('¿Eliminar este usuario y todo su historial? No se puede deshacer.');">Eliminar</button>
           </form>
           <?php endif; ?>
+=======
+          </form>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
         </td>
       </tr>
     <?php endforeach; ?>

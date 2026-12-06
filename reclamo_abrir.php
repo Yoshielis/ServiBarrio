@@ -10,8 +10,12 @@ $pdo = Database::get();
 $sid = (int) ($_GET['solicitud'] ?? $_POST['solicitud'] ?? 0);
 
 $st = $pdo->prepare(
+<<<<<<< HEAD
     'SELECT s.id, s.usuario_id, s.estado, o.id AS orden_id, o.estado AS estado_pago
        FROM solicitudes s
+=======
+    'SELECT s.id, s.usuario_id, o.id AS orden_id FROM solicitudes s
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
        LEFT JOIN ordenes_pago o ON o.solicitud_id = s.id
       WHERE s.id = ?'
 );
@@ -23,6 +27,7 @@ if (!$s || ((int) $s['usuario_id'] !== (int) $u['id'] && $u['rol'] !== 'admin'))
 
 $errores = [];
 $aviso = '';
+<<<<<<< HEAD
 $motivo = trim($_POST['motivo'] ?? '');
 
 // Un reclamo requiere pago simulado retenido o ya liberado.
@@ -63,6 +68,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (PDOException $e) {
             $errores[] = 'No se pudo registrar el reclamo. Verifica que no exista otro abierto o en revisión.';
         }
+=======
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    Auth::validarCsrf($_POST['csrf'] ?? null);
+    $motivo = trim($_POST['motivo'] ?? '');
+    $v = (new Validador())->requerido('motivo', $motivo)->minimo('motivo', $motivo, 30);
+    $errores += $v->errores();
+
+    if (!$errores) {
+        $pdo->prepare('INSERT INTO reclamos (orden_id, usuario_id, motivo) VALUES (?,?,?)')
+            ->execute([(int) $s['orden_id'], $u['id'], $motivo]);
+        $aviso = 'Reclamo registrado. Un administrador lo revisará antes de liberar el pago.';
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     }
 }
 ?>
@@ -75,6 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<<<<<<< HEAD
 
 <div class="auth-topbar"><?php require __DIR__ . '/partials/back.php'; ?></div>
 
@@ -98,6 +117,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <?php endif; ?>
 
   <p><a class="btn secundario" href="solicitud_detalle.php?id=<?= (int) $sid ?>">Volver a la solicitud</a></p>
+=======
+<main class="panel">
+  <h1>Abrir reclamo · Solicitud #<?= $sid ?></h1>
+  <?php if ($aviso): ?><p class="exito"><?= htmlspecialchars($aviso) ?></p><?php endif; ?>
+  <?php foreach ($errores as $e): ?><p class="error"><?= htmlspecialchars($e) ?></p><?php endforeach; ?>
+
+  <form method="post">
+    <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+    <input type="hidden" name="solicitud" value="<?= $sid ?>">
+    <label>Explica qué ocurrió
+      <textarea name="motivo" rows="6" required></textarea>
+    </label>
+    <button class="btn">Enviar reclamo</button>
+  </form>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 </main>
 </body>
 </html>

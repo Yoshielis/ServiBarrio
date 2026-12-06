@@ -22,10 +22,14 @@ if (!$o || (int) $o['usuario_id'] !== (int) $u['id']) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
+<<<<<<< HEAD
     if (!Pago::liberar($ordenId, (int) $u['id'])) {
         header('Location: solicitud_detalle.php?id=' . (int) $o['solicitud_id'] . '&error=no-retenido');
         exit;
     }
+=======
+    Pago::liberar($ordenId, (int) $u['id']);
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     header('Location: solicitud_detalle.php?id=' . (int) $o['solicitud_id'] . '&liberado=1');
     exit;
 }

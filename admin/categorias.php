@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $accion = $_POST['accion'] ?? '';
 
+<<<<<<< HEAD
     if ($accion === 'crear' || $accion === 'editar') {
         $nombre = trim($_POST['nombre'] ?? '');
         $descripcion = trim($_POST['descripcion'] ?? '');
@@ -62,6 +63,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             } catch (PDOException $e) {
                 $errores['nombre'] = 'Nombre o slug ya existe.';
+=======
+    if ($accion === 'crear') {
+        $nombre = trim($_POST['nombre'] ?? '');
+        $v = (new Validador())->requerido('nombre', $nombre)->minimo('nombre', $nombre, 3);
+        $errores += $v->errores();
+        if (!$errores) {
+            try {
+                $pdo->prepare('INSERT INTO categorias (nombre) VALUES (?)')->execute([$nombre]);
+                $aviso = 'Categoría creada.';
+            } catch (PDOException $e) {
+                $errores['nombre'] = 'Esa categoría ya existe.';
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
             }
         }
     }
@@ -71,6 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare('UPDATE categorias SET activa = 1 - activa WHERE id = ?')->execute([$cid]);
         $aviso = 'Estado de la categoría actualizado.';
     }
+<<<<<<< HEAD
 
     if ($accion === 'eliminar') {
         $cid = (int) ($_POST['id'] ?? 0);
@@ -90,6 +104,14 @@ $categorias = $pdo->query(
 )->fetchAll();
 
 function ch(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
+=======
+}
+
+$categorias = $pdo->query(
+    'SELECT c.*, (SELECT COUNT(*) FROM profesionales p WHERE p.categoria_id = c.id) AS total
+       FROM categorias c ORDER BY c.nombre'
+)->fetchAll();
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 ?>
 <!doctype html>
 <html lang="es">
@@ -100,6 +122,7 @@ function ch(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTE
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
+<<<<<<< HEAD
 
 <?php require __DIR__ . '/../partials/nav_admin.php'; ?>
 <main class="panel">
@@ -153,10 +176,37 @@ function ch(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTE
           </details>
         </td>
       </tr>
+=======
+<?php require __DIR__ . '/../partials/nav_admin.php'; ?>
+<main class="panel">
+  <h1>Categorías</h1>
+  <?php if ($aviso): ?><p class="exito"><?= htmlspecialchars($aviso) ?></p><?php endif; ?>
+  <?php foreach ($errores as $e): ?><p class="error"><?= htmlspecialchars($e) ?></p><?php endforeach; ?>
+
+  <table class="tabla">
+    <thead><tr><th>Nombre</th><th>Profesionales</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    <?php foreach ($categorias as $c): ?>
+      <tr>
+        <td><?= htmlspecialchars($c['nombre']) ?></td>
+        <td><?= (int) $c['total'] ?></td>
+        <td><?= $c['activa'] ? 'Activa' : 'Inactiva' ?></td>
+        <td>
+          <form method="post" class="inline">
+            <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+            <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
+            <button class="btn mini" name="accion" value="alternar">
+              <?= $c['activa'] ? 'Desactivar' : 'Activar' ?>
+            </button>
+          </form>
+        </td>
+      </tr>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     <?php endforeach; ?>
     </tbody>
   </table>
 
+<<<<<<< HEAD
   <section class="tarjeta category-form-wrap">
     <details class="category-editor">
       <summary class="btn">Crear categoría o subcategoría</summary>
@@ -177,6 +227,14 @@ function ch(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTE
       </form>
     </details>
   </section>
+=======
+  <form method="post">
+    <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+    <input type="hidden" name="accion" value="crear">
+    <label>Nueva categoría <input name="nombre" required></label>
+    <button class="btn">Crear</button>
+  </form>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 </main>
 </body>
 </html>

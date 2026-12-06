@@ -77,6 +77,7 @@ function e(?string $s): string {
 
 
 <header>
+<<<<<<< HEAD
   <a class="marca" href="inicio.php"><img class="sb-brand-logo" src="img/icons/logo_servibarrio.png" alt="" width="44" height="44"><span>ServiBarrio</span></a>
   <div class="header-acciones">
     <?php require __DIR__ . '/partials/back.php'; ?>
@@ -92,6 +93,25 @@ function e(?string $s): string {
     </nav>
   </details>
   </div>
+=======
+  <a class="marca" href="index.php">ServiBarrio</a>
+  <nav>
+    <?php if ($u): ?>
+      <?php if ($u['rol'] === 'vecino'): ?>
+        <a href="mis-solicitudes.php">Mis solicitudes</a>
+      <?php elseif ($u['rol'] === 'profesional'): ?>
+        <a href="bandeja_solicitudes.php">Mis solicitudes</a>
+      <?php else: ?>
+        <a href="admin/index.php">Panel</a>
+      <?php endif; ?>
+      <a href="mi-cuenta.php">Mi cuenta</a>
+      <a href="logout.php">Salir</a>
+    <?php else: ?>
+      <a href="login.php">Iniciar sesión</a>
+      <a class="btn pequeno" href="registro.php">Crear cuenta</a>
+    <?php endif; ?>
+  </nav>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 </header>
 
 <main>
@@ -110,10 +130,15 @@ function e(?string $s): string {
 
     <?php if ($u && (int) $u['id'] === (int) $p['usuario_id']): ?>
       <a class="btn secundario" href="mis-servicios.php">Editar mi perfil</a>
+<<<<<<< HEAD
     <?php elseif ($u && $u['rol'] === 'vecino' && (int) $p['acepta_solicitudes'] === 1): ?>
       <a class="btn" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar servicio</a>
     <?php elseif ($u && $u['rol'] === 'vecino'): ?>
       <p class="nota">Este profesional no está recibiendo solicitudes en este momento.</p>
+=======
+    <?php elseif ($u && $u['rol'] === 'vecino'): ?>
+      <a class="btn" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar servicio</a>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     <?php else: ?>
       <a class="btn" href="login.php?volver=<?= urlencode('perfil_publico.php?id=' . $id) ?>">
         Inicia sesión para solicitar
@@ -155,11 +180,15 @@ function e(?string $s): string {
               $<?= number_format((float) $s['precio'], 2) ?>
             </strong>
             <?php if ($u && $u['rol'] === 'vecino'): ?>
+<<<<<<< HEAD
               <?php if ((int) $p['acepta_solicitudes'] === 1): ?>
                 <a class="btn pequeno" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar</a>
               <?php else: ?>
                 <span class="nota">No disponible</span>
               <?php endif; ?>
+=======
+              <a class="btn pequeno" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar</a>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
             <?php endif; ?>
           </div>
         </li>

@@ -37,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $accion = $_POST['accion'] ?? '';
 
+<<<<<<< HEAD
     if ($accion === 'pagar' && $esVecino && !$s['orden_id'] && $s['monto_acordado'] !== null
         && !in_array($s['estado'], ['cancelada', 'completada'], true)) {
         try {
@@ -47,6 +48,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Throwable $e) {
             $error = 'No se pudo iniciar el pago. Recarga la página e inténtalo de nuevo.';
         }
+=======
+    if ($accion === 'pagar' && $esVecino && !$s['orden_id'] && $s['monto_acordado'] !== null) {
+        $o = Pago::crearOrden($id, (float) $s['monto_acordado'], $s['metodo_pago']);
+        header('Location: pago_iniciar.php?orden=' . urlencode($o['referencia']));
+        exit;
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     }
 
     if ($accion === 'liberar' && $esVecino && $s['orden_id'] && $s['estado_pago'] === 'retenido') {

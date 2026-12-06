@@ -51,8 +51,11 @@ $niveles = [1=>'Principiante',2=>'Estudiante',3=>'Técnico verificado',4=>'Espec
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 <?php require __DIR__ . '/partials/nav_profesional.php'; ?>
 <main class="panel">
   <h1>Solicitar ascenso de nivel</h1>

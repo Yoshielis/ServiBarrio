@@ -60,6 +60,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw $e;
                 }
             }
+<<<<<<< HEAD
+=======
+            header('Location: confirmar.php?pendiente=1&token=' . urlencode($token));
+            exit;
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
         }
     }
 

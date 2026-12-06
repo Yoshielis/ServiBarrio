@@ -42,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errores['campo'] = 'Campo no permitido.';
         }
         if (!$errores) {
+<<<<<<< HEAD
             $codigo = Contacto::solicitarCambio((int) $u['id'], $campo, $valor);
             $cfg = require __DIR__ . '/config/config.php';
             if (!empty($cfg['app']['mostrar_codigos'])) {
@@ -50,6 +51,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $mensajes[] = 'Te enviamos un código para confirmar el cambio.';
             }
+=======
+            Contacto::solicitarCambio((int) $u['id'], $campo, $valor);
+            $mensajes[] = 'Te enviamos un código para confirmar el cambio.';
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
         }
     }
 
@@ -80,7 +85,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $pdo->prepare('UPDATE usuarios SET password_hash = ? WHERE id = ?')
                 ->execute([password_hash($nueva, PASSWORD_DEFAULT), $u['id']]);
+<<<<<<< HEAD
             session_regenerate_id(true);
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
             Contacto::auditar((int) $u['id'], 'cambio_password');
             $mensajes[] = 'Contraseña actualizada.';
         }
@@ -109,6 +117,7 @@ $historial = $st->fetchAll();
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<<<<<<< HEAD
 
 
 <header class="cabecera header-mi-cuenta header-role" data-role="<?= htmlspecialchars($perfil['rol'], ENT_QUOTES, 'UTF-8') ?>">
@@ -127,6 +136,11 @@ $historial = $st->fetchAll();
     </nav>
   </details>
   </div>
+=======
+<header class="cabecera">
+  <a class="marca" href="index.php">ServiBarrio</a>
+  <nav class="nav-publica"><a href="logout.php">Salir</a></nav>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 </header>
 
 <main class="cuenta">
@@ -166,6 +180,7 @@ $historial = $st->fetchAll();
     </div>
   <?php endif; ?>
 
+<<<<<<< HEAD
   <section id="mi-perfil" class="tarjeta" aria-labelledby="mi-perfil-title">
     <h2 id="mi-perfil-title">Mi perfil</h2>
     <p class="tarjeta-nota">Nombre, rol, contacto y acceso a tu información. Las opciones de cambio están dentro de Configuración.</p>
@@ -298,6 +313,119 @@ $historial = $st->fetchAll();
 
     </div>
   </details>
+=======
+  <div class="cuenta-grid">
+
+    <section class="tarjeta">
+      <h2>Datos básicos</h2>
+      <p class="tarjeta-nota">Es el nombre que ven los vecinos en tu perfil.</p>
+      <form method="post" class="formulario">
+        <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+        <input type="hidden" name="accion" value="perfil">
+        <label>
+          <span>Nombre completo</span>
+          <input name="nombre" value="<?= htmlspecialchars($perfil['nombre']) ?>" required>
+        </label>
+        <button class="btn">Guardar cambios</button>
+      </form>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Contraseña</h2>
+      <p class="tarjeta-nota">Mínimo 8 caracteres. Se guarda cifrada.</p>
+      <form method="post" class="formulario">
+        <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+        <input type="hidden" name="accion" value="password">
+        <label>
+          <span>Contraseña actual</span>
+          <input type="password" name="actual" autocomplete="current-password" required>
+        </label>
+        <label>
+          <span>Nueva contraseña</span>
+          <input type="password" name="nueva" autocomplete="new-password" required>
+        </label>
+        <label>
+          <span>Repetir nueva</span>
+          <input type="password" name="nueva2" autocomplete="new-password" required>
+        </label>
+        <button class="btn">Cambiar contraseña</button>
+      </form>
+    </section>
+
+    <section class="tarjeta tarjeta-ancha">
+      <h2>Correo y teléfono</h2>
+      <p class="tarjeta-nota">
+        Por seguridad, cada cambio se confirma con un código de 6 dígitos que vence en 15 minutos.
+      </p>
+
+      <?php if ($pendiente): ?>
+        <div class="aviso-pendiente">
+          <p>
+            Cambio pendiente de <strong><?= htmlspecialchars($pendiente['campo']) ?></strong> a
+            <strong><?= htmlspecialchars($pendiente['valor_nuevo']) ?></strong>.
+          </p>
+          <form method="post" class="formulario formulario-inline">
+            <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+            <input type="hidden" name="accion" value="confirmar">
+            <label>
+              <span>Código recibido</span>
+              <input name="codigo" inputmode="numeric" maxlength="6" placeholder="000000"
+                     class="input-codigo" required>
+            </label>
+            <button class="btn">Confirmar cambio</button>
+          </form>
+        </div>
+      <?php endif; ?>
+
+      <div class="contacto-grid">
+        <form method="post" class="formulario">
+          <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+          <input type="hidden" name="accion" value="contacto">
+          <input type="hidden" name="campo" value="email">
+          <label>
+            <span>Nuevo correo</span>
+            <input type="email" name="valor" placeholder="tucorreo@ejemplo.com" required>
+          </label>
+          <button class="btn secundario">Cambiar correo</button>
+        </form>
+
+        <form method="post" class="formulario">
+          <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+          <input type="hidden" name="accion" value="contacto">
+          <input type="hidden" name="campo" value="telefono">
+          <label>
+            <span>Nuevo teléfono</span>
+            <input name="valor" placeholder="6000-0000" required>
+          </label>
+          <button class="btn secundario">Cambiar teléfono</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="tarjeta tarjeta-ancha">
+      <h2>Actividad reciente</h2>
+      <?php if (!$historial): ?>
+        <p class="vacio">Todavía no hay movimientos en tu cuenta.</p>
+      <?php else: ?>
+        <ul class="historial">
+          <?php foreach ($historial as $h): ?>
+            <li>
+              <span class="historial-punto" aria-hidden="true"></span>
+              <div>
+                <strong><?= htmlspecialchars(str_replace('_', ' ', $h['accion'])) ?></strong>
+                <?php if ($h['detalle']): ?>
+                  <span class="historial-detalle"><?= htmlspecialchars($h['detalle']) ?></span>
+                <?php endif; ?>
+                <time><?= htmlspecialchars(date('d/m/Y · H:i', strtotime($h['creado_en']))) ?></time>
+              </div>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+    </section>
+
+  </div>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 </main>
 </body>
 </html>

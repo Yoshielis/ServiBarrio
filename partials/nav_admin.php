@@ -1,5 +1,6 @@
 <?php
 $u = Auth::usuario();
+<<<<<<< HEAD
 $base = Auth::baseUrl();
 ?>
 <header class="cabecera header-admin header-role" data-role="admin">
@@ -21,4 +22,17 @@ $base = Auth::baseUrl();
     </nav>
   </details>
   </div>
+=======
+?>
+<header class="cabecera">
+  <a class="marca" href="index.php">ServiBarrio · Admin</a>
+  <nav class="nav-publica">
+    <a href="usuarios.php">Usuarios</a>
+    <a href="ascensos.php">Ascensos</a>
+    <a href="reclamos.php">Reclamos</a>
+    <a href="categorias.php">Categorías</a>
+    <a href="../mi-cuenta.php">Mi cuenta</a>
+    <a href="logout.php">Salir</a>
+  </nav>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 </header>

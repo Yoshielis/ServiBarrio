@@ -24,6 +24,7 @@ if ($o['estado'] !== 'pendiente') {
     exit;
 }
 
+<<<<<<< HEAD
 // Iniciar el cobro cambia el estado de la orden: solo por POST con CSRF.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
@@ -56,3 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </main>
 </body>
 </html>
+=======
+$destino = Pago::iniciarCobro((int) $o['id']);
+header('Location: ' . $destino);
+exit;
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)

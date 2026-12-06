@@ -36,8 +36,11 @@ $solicitudes = $st->fetchAll();
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 <?php require __DIR__ . '/partials/nav_profesional.php'; ?>
 <main class="panel">
   <h1>Bandeja de solicitudes</h1>
