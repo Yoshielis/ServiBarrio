@@ -11,7 +11,7 @@ final class Database
             return self::$pdo;
         }
 
-        $cfg = require __DIR__ . '/../config/config.php';
+        $cfg = require __DIR__ . '/../../config/config.php';
         $db  = $cfg['db'];
 
         $dsn = sprintf(
