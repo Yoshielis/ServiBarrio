@@ -23,8 +23,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $acepta = isset($_POST['acepta_solicitudes']) ? 1 : 0;
 
     $v = (new Validador())
-        ->requerido('zona', $zona)
-        ->requerido('descripcion', $desc)->minimo('descripcion', $desc, 40);
+        ->requerido('zona', $zona)->maximo('zona', $zona, 120)
+        ->requerido('descripcion', $desc)->minimo('descripcion', $desc, 40)
+        ->maximo('descripcion', $desc, 1500);
     if ($anios < 0 || $anios > 60) $errores['anios_experiencia'] = 'Valor fuera de rango.';
     $ids = array_column($categorias, 'id');
     if (!in_array($cat, array_map('intval', $ids), true)) $errores['categoria_id'] = 'Categoría inválida.';
@@ -68,9 +69,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endforeach; ?>
       </select>
     </label>
-    <label>Zona donde trabajas <input name="zona" value="<?= htmlspecialchars($prof['zona']) ?>" required></label>
+    <label>Zona donde trabajas <input name="zona" maxlength="120" value="<?= htmlspecialchars($prof['zona']) ?>" required></label>
     <label>Descripción
-      <textarea name="descripcion" rows="6" required><?= htmlspecialchars($prof['descripcion']) ?></textarea>
+      <textarea name="descripcion" rows="6" maxlength="1500" required><?= htmlspecialchars($prof['descripcion']) ?></textarea>
     </label>
     <label>Años de experiencia
       <input name="anios_experiencia" type="number" min="0" max="60" value="<?= (int) $prof['anios_experiencia'] ?>">

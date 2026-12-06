@@ -19,6 +19,9 @@ return [
         // En producción debe ser false: los códigos se envían por correo/SMS.
         'mostrar_codigos' => false,
         'zona_horaria' => 'America/Panama',
+        // Bloqueo temporal del login tras varios fallos seguidos.
+        'login_max_intentos' => 5,
+        'login_ventana_min' => 15,
     ],
     'mail' => [
         // Código preparado para una integración futura; no contiene secretos reales.

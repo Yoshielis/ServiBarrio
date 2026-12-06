@@ -32,7 +32,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $textoAlt = trim($_POST['texto_alt'] ?? '');
         $imagenUrl = trim($_POST['imagen_url'] ?? '');
 
-        $v = (new Validador())->requerido('titulo', $titulo)->minimo('titulo', $titulo, 3);
+        $v = (new Validador())
+            ->requerido('titulo', $titulo)->minimo('titulo', $titulo, 3)
+            ->maximo('titulo', $titulo, 120)
+            ->maximo('descripcion', $descripcion, 1500)
+            ->maximo('texto_alt', $textoAlt, 160);
         $errores = $v->errores();
 
         $imagenSubida = null;
@@ -104,8 +108,8 @@ $portafolio = $items->fetchAll();
     <form method="post" enctype="multipart/form-data" class="formulario">
       <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
       <input type="hidden" name="accion" value="crear">
-      <label>Título <input name="titulo" required minlength="3"></label>
-      <label>Descripción <textarea name="descripcion" rows="3"></textarea></label>
+      <label>Título <input name="titulo" required minlength="3" maxlength="120"></label>
+      <label>Descripción <textarea name="descripcion" rows="3" maxlength="1500"></textarea></label>
       <label>Subir imagen <input type="file" name="imagen" accept="image/jpeg,image/png,image/webp,image/gif"></label>
       <label>O URL https <input type="url" name="imagen_url"></label>
       <label>Texto alternativo <input name="texto_alt" maxlength="160"></label>
@@ -130,8 +134,8 @@ $portafolio = $items->fetchAll();
             <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
             <input type="hidden" name="accion" value="editar">
             <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
-            <label>Título <input name="titulo" required minlength="3" value="<?= e($item['titulo']) ?>"></label>
-            <label>Descripción <textarea name="descripcion" rows="2"><?= e($item['descripcion'] ?? '') ?></textarea></label>
+            <label>Título <input name="titulo" required minlength="3" maxlength="120" value="<?= e($item['titulo']) ?>"></label>
+            <label>Descripción <textarea name="descripcion" rows="2" maxlength="1500"><?= e($item['descripcion'] ?? '') ?></textarea></label>
             <label>Nueva imagen <input type="file" name="imagen" accept="image/jpeg,image/png,image/webp,image/gif"></label>
             <label>O URL https <input type="url" name="imagen_url"></label>
             <label>Texto alternativo <input name="texto_alt" maxlength="160" value="<?= e($item['texto_alt'] ?? $item['titulo']) ?>"></label>

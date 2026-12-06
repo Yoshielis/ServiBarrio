@@ -6,6 +6,7 @@ require_once __DIR__ . '/src/Database.php';
 require_once __DIR__ . '/src/Auth.php';
 require_once __DIR__ . '/src/Validador.php';
 require_once __DIR__ . '/src/Imagen.php';
+require_once __DIR__ . '/src/Adjunto.php';
 require_once __DIR__ . '/src/Pago.php';
 require_once __DIR__ . '/src/Contacto.php';
 

@@ -19,8 +19,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $titulo = trim($_POST['titulo'] ?? '');
         $desc   = trim($_POST['descripcion'] ?? '');
         $precio = $_POST['precio'] ?? '';
-        $v = (new Validador())->requerido('titulo', $titulo)->minimo('titulo', $titulo, 5);
-        if (!is_numeric($precio) || (float) $precio < 0) $errores['precio'] = 'Precio inválido.';
+        $v = (new Validador())
+            ->requerido('titulo', $titulo)->minimo('titulo', $titulo, 5)
+            ->maximo('titulo', $titulo, 120)
+            ->maximo('descripcion', $desc, 1500);
+        if (!is_numeric($precio) || (float) $precio < 0 || (float) $precio > 99999999.99) $errores['precio'] = 'Precio inválido: máximo 99 999 999.99.';
         $errores += $v->errores();
         if (!$errores) {
             $pdo->prepare('INSERT INTO servicios (profesional_id, titulo, descripcion, precio) VALUES (?,?,?,?)')
@@ -45,11 +48,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $titulo = trim($_POST['titulo'] ?? '');
         $desc = trim($_POST['descripcion'] ?? '');
         $precio = $_POST['precio'] ?? '';
-        if (mb_strlen($titulo) >= 5 && is_numeric($precio) && (float) $precio >= 0) {
+        if (mb_strlen($titulo) >= 5 && mb_strlen($titulo) <= 120 && mb_strlen($desc) <= 1500
+            && is_numeric($precio) && (float) $precio >= 0 && (float) $precio <= 99999999.99) {
             $pdo->prepare('UPDATE servicios SET titulo = ?, descripcion = ?, precio = ? WHERE id = ? AND profesional_id = ?')
                 ->execute([$titulo, $desc, (float) $precio, $sid, $profId]);
         } else {
-            $errores['general'] = 'Datos no válidos. Título mínimo 5 y precio >= 0.';
+            $errores['general'] = 'Datos no válidos. Título entre 5 y 120 caracteres y precio entre 0 y 99 999 999.99.';
         }
     }
 
@@ -105,8 +109,8 @@ $servicios = $st->fetchAll();
     <form method="post">
       <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
       <input type="hidden" name="accion" value="crear">
-      <label>Título <input name="titulo" required></label>
-      <label>Descripción <textarea name="descripcion" rows="3"></textarea></label>
+      <label>Título <input name="titulo" required minlength="5" maxlength="120"></label>
+      <label>Descripción <textarea name="descripcion" rows="3" maxlength="1500"></textarea></label>
       <label>Precio (USD) <input name="precio" inputmode="decimal" value="0.00" required></label>
       <button class="btn">Agregar</button>
     </form>
@@ -120,8 +124,8 @@ $servicios = $st->fetchAll();
         <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
         <input type="hidden" name="accion" value="editar">
         <input type="hidden" name="id" value="<?= (int) $s['id'] ?>">
-        <label>Título <input name="titulo" required minlength="5" value="<?= htmlspecialchars($s['titulo']) ?>"></label>
-        <label>Descripción <textarea name="descripcion" rows="2"><?= htmlspecialchars($s['descripcion'] ?? '') ?></textarea></label>
+        <label>Título <input name="titulo" required minlength="5" maxlength="120" value="<?= htmlspecialchars($s['titulo']) ?>"></label>
+        <label>Descripción <textarea name="descripcion" rows="2" maxlength="1500"><?= htmlspecialchars($s['descripcion'] ?? '') ?></textarea></label>
         <label>Precio USD <input name="precio" inputmode="decimal" required value="<?= number_format((float) $s['precio'],2,'.','') ?>"></label>
         <button class="btn">Guardar edición</button>
       </form>

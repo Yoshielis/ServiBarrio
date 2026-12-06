@@ -73,6 +73,14 @@ final class Pago
                 return false;
             }
 
+            // Con un reclamo en curso el dinero no se libera hasta resolverlo.
+            $st = $pdo->prepare('SELECT COUNT(*) FROM reclamos WHERE orden_id = ? AND estado IN (?, ?)');
+            $st->execute([$ordenId, 'abierto', 'en_revision']);
+            if ((int) $st->fetchColumn() > 0) {
+                if ($ownsTransaction) { $pdo->rollBack(); }
+                return false;
+            }
+
             $pdo->prepare('UPDATE ordenes_pago SET estado = ?, liberado_en = NOW() WHERE id = ?')
                 ->execute(['liberado', $ordenId]);
             self::movimiento($ordenId, 'liberacion', (float) $o['monto'], 'Confirmado por usuario ' . $quienLibera);

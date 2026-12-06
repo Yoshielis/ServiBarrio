@@ -19,7 +19,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $orden = (int) ($_POST['orden'] ?? 0);
         $id = (int) ($_POST['id'] ?? 0);
 
-        $v = (new Validador())->requerido('nombre', $nombre)->minimo('nombre', $nombre, 3);
+        $v = (new Validador())
+            ->requerido('nombre', $nombre)->minimo('nombre', $nombre, 3)
+            ->maximo('nombre', $nombre, 80)
+            ->maximo('descripcion', $descripcion, 1000);
         $errores += $v->errores();
         if ($slug === '') {
             $slug = mb_strtolower(trim((string) preg_replace('/[^\p{L}\p{N}]+/u', '-', $nombre), '-'));

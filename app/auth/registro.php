@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $datos = [
         'nombre'   => trim($_POST['nombre'] ?? ''),
-        'email'    => trim($_POST['email'] ?? ''),
+        'email'    => strtolower(trim($_POST['email'] ?? '')),
         'telefono' => trim($_POST['telefono'] ?? ''),
         'rol'      => $_POST['rol'] ?? 'vecino',
     ];
@@ -21,11 +21,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $v = (new Validador())
         ->requerido('nombre', $datos['nombre'])->minimo('nombre', $datos['nombre'], 3)
-        ->requerido('email', $datos['email'])->email('email', $datos['email'])
-        ->requerido('telefono', $datos['telefono'])
+        ->maximo('nombre', $datos['nombre'], 120)
+        ->requerido('email', $datos['email'])->emailPermitido('email', $datos['email'])
+        ->requerido('telefono', $datos['telefono'])->telefono('telefono', $datos['telefono'])
         ->enLista('rol', $datos['rol'], ['vecino','profesional']);
 
     if (strlen($pass) < 8) $errores['password'] = 'Mínimo 8 caracteres.';
+    if (strlen($pass) > 72) $errores['password'] = 'Máximo 72 caracteres.';
     if ($pass !== $pass2)  $errores['password2'] = 'Las contraseñas no coinciden.';
     if (!$mayor)    $errores['mayor_de_edad'] = 'Debes confirmar que eres mayor de edad.';
     if (!$terminos) $errores['terminos'] = 'Debes aceptar los términos.';
@@ -39,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($st->fetch()) {
             $errores['email'] = 'Ese correo ya está registrado.';
         } else {
+            $telefono = Validador::normalizarTelefono($datos['telefono']);
             $token = bin2hex(random_bytes(32));
             try {
                 $pdo->prepare(
@@ -46,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                            token_confirmacion,acepta_terminos_en,mayor_de_edad)
                      VALUES (?,?,?,?,?,0,?,NOW(),1)'
                 )->execute([
-                    $datos['nombre'], $datos['email'], $datos['telefono'],
+                    $datos['nombre'], $datos['email'], $telefono,
                     password_hash($pass, PASSWORD_DEFAULT), $datos['rol'], $token,
                 ]);
             } catch (PDOException $e) {
@@ -91,17 +94,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
 
     <label>Nombre completo
-      <input name="nombre" value="<?= htmlspecialchars($datos['nombre']) ?>" required>
+      <input name="nombre" maxlength="120" value="<?= htmlspecialchars($datos['nombre']) ?>" required>
       <?php if (isset($errores['nombre'])): ?><em class="error"><?= $errores['nombre'] ?></em><?php endif; ?>
     </label>
 
     <label>Correo electrónico
-      <input type="email" name="email" value="<?= htmlspecialchars($datos['email']) ?>" required>
+      <input type="email" name="email" maxlength="150" value="<?= htmlspecialchars($datos['email']) ?>" required>
       <?php if (isset($errores['email'])): ?><em class="error"><?= $errores['email'] ?></em><?php endif; ?>
     </label>
+    <p class="nota">Aceptamos correos de <?= e(Validador::listaDominios()) ?>.</p>
 
     <label>Teléfono
-      <input name="telefono" value="<?= htmlspecialchars($datos['telefono']) ?>" required>
+      <input name="telefono" maxlength="25" inputmode="tel" placeholder="6123-4567" value="<?= htmlspecialchars($datos['telefono']) ?>" required>
       <?php if (isset($errores['telefono'])): ?><em class="error"><?= $errores['telefono'] ?></em><?php endif; ?>
     </label>
 
@@ -112,12 +116,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </fieldset>
 
     <label>Contraseña
-      <input type="password" name="password" required>
+      <input type="password" name="password" minlength="8" maxlength="72" required>
       <?php if (isset($errores['password'])): ?><em class="error"><?= $errores['password'] ?></em><?php endif; ?>
     </label>
 
     <label>Repetir contraseña
-      <input type="password" name="password2" required>
+      <input type="password" name="password2" minlength="8" maxlength="72" required>
       <?php if (isset($errores['password2'])): ?><em class="error"><?= $errores['password2'] ?></em><?php endif; ?>
     </label>
 

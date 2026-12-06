@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($accion === 'perfil') {
         $nombre = trim($_POST['nombre'] ?? '');
-        $v = (new Validador())->requerido('nombre', $nombre)->minimo('nombre', $nombre, 3);
+        $v = (new Validador())->requerido('nombre', $nombre)->minimo('nombre', $nombre, 3)->maximo('nombre', $nombre, 120);
         if ($v->ok()) {
             $pdo->prepare('UPDATE usuarios SET nombre = ? WHERE id = ?')->execute([$nombre, $u['id']]);
             $_SESSION['usuario']['nombre'] = $nombre;
@@ -29,12 +29,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $campo = $_POST['campo'] ?? '';
         $valor = trim($_POST['valor'] ?? '');
         if ($campo === 'email') {
-            $v = (new Validador())->requerido('email', $valor)->email('email', $valor);
+            $valor = strtolower($valor);
+            $v = (new Validador())->requerido('email', $valor)->emailPermitido('email', $valor);
             if ($v->ok() && Contacto::emailEnUso($valor, (int) $u['id'])) {
                 $errores['email'] = 'Ese correo ya está registrado.';
             }
+            $errores += $v->errores();
         } elseif ($campo === 'telefono') {
-            $v = (new Validador())->requerido('telefono', $valor);
+            $v = (new Validador())->requerido('telefono', $valor)->telefono('telefono', $valor);
+            $errores += $v->errores();
+            if (!$errores) {
+                $valor = Validador::normalizarTelefono($valor);
+            }
         } else {
             $errores['campo'] = 'Campo no permitido.';
         }
@@ -72,6 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errores['actual'] = 'La contraseña actual no es correcta.';
         } elseif (strlen($nueva) < 8) {
             $errores['nueva'] = 'Mínimo 8 caracteres.';
+        } elseif (strlen($nueva) > 72) {
+            $errores['nueva'] = 'Máximo 72 caracteres.';
         } elseif ($nueva !== $nueva2) {
             $errores['nueva2'] = 'No coinciden.';
         } else {
@@ -184,7 +192,7 @@ $historial = $st->fetchAll();
             <input type="hidden" name="accion" value="perfil">
             <label>
               <span>Nombre completo</span>
-              <input name="nombre" value="<?= htmlspecialchars($perfil['nombre']) ?>" required>
+              <input name="nombre" maxlength="120" value="<?= htmlspecialchars($perfil['nombre']) ?>" required>
             </label>
             <button class="btn">Guardar cambios</button>
           </form>
@@ -200,15 +208,15 @@ $historial = $st->fetchAll();
             <input type="hidden" name="accion" value="password">
             <label>
               <span>Contraseña actual</span>
-              <input type="password" name="actual" autocomplete="current-password" required>
+              <input type="password" name="actual" maxlength="72" autocomplete="current-password" required>
             </label>
             <label>
               <span>Nueva contraseña</span>
-              <input type="password" name="nueva" autocomplete="new-password" required>
+              <input type="password" name="nueva" minlength="8" maxlength="72" autocomplete="new-password" required>
             </label>
             <label>
               <span>Repetir nueva</span>
-              <input type="password" name="nueva2" autocomplete="new-password" required>
+              <input type="password" name="nueva2" minlength="8" maxlength="72" autocomplete="new-password" required>
             </label>
             <button class="btn">Cambiar contraseña</button>
           </form>
@@ -248,8 +256,9 @@ $historial = $st->fetchAll();
               <input type="hidden" name="campo" value="email">
               <label>
                 <span>Nuevo correo</span>
-                <input type="email" name="valor" placeholder="tucorreo@ejemplo.com" required>
+                <input type="email" name="valor" maxlength="150" placeholder="tucorreo@ejemplo.com" required>
               </label>
+              <p class="nota">Aceptamos correos de <?= e(Validador::listaDominios()) ?>.</p>
               <button class="btn secundario">Cambiar correo</button>
             </form>
 
@@ -259,7 +268,7 @@ $historial = $st->fetchAll();
               <input type="hidden" name="campo" value="telefono">
               <label>
                 <span>Nuevo teléfono</span>
-                <input name="valor" placeholder="6000-0000" required>
+                <input name="valor" maxlength="25" inputmode="tel" placeholder="6123-4567" required>
               </label>
               <button class="btn secundario">Cambiar teléfono</button>
             </form>

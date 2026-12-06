@@ -160,7 +160,11 @@ try {
                     ->minimo('descripcion', $d['descripcion'] ?? '', 20);
                 if ($v->errores()) responder(422, ['errores' => $v->errores()]);
 
-                $st = $pdo->prepare('SELECT id FROM profesionales WHERE id = ? AND estado = ?');
+                $st = $pdo->prepare(
+                    'SELECT p.id FROM profesionales p JOIN usuarios u ON u.id = p.usuario_id
+                      WHERE p.id = ? AND p.estado = ? AND p.acepta_solicitudes = 1
+                        AND u.activo = 1 AND u.email_confirmado = 1'
+                );
                 $st->execute([(int) $d['profesional_id'], 'publicado']);
                 if (!$st->fetch()) responder(422, ['errores' => ['profesional_id' => 'Profesional no disponible.']]);
 
@@ -201,6 +205,11 @@ try {
                 if (!$permitido) responder(403, ['error' => 'Sin permisos para ese cambio.']);
 
                 if ($estado === 'cancelada') {
+                    $so = $pdo->prepare('SELECT id FROM ordenes_pago WHERE solicitud_id = ? AND estado = ?');
+                    $so->execute([$id, 'retenido']);
+                    if ($so->fetch()) {
+                        responder(409, ['error' => 'La solicitud tiene un pago retenido. Abre un reclamo o libera el pago.']);
+                    }
                     cancelarOrdenDeSolicitud($pdo, $id);
                 }
                 $pdo->prepare('UPDATE solicitudes SET estado = ? WHERE id = ?')->execute([$estado, $id]);
@@ -218,7 +227,12 @@ try {
                 if ($s['estado'] === 'completada') {
                     responder(409, ['error' => 'Una solicitud completada no se puede cancelar.']);
                 }
-                self::cancelarOrdenDeSolicitud($pdo, $id);
+                $so = $pdo->prepare('SELECT id FROM ordenes_pago WHERE solicitud_id = ? AND estado = ?');
+                $so->execute([$id, 'retenido']);
+                if ($so->fetch()) {
+                    responder(409, ['error' => 'La solicitud tiene un pago retenido. Abre un reclamo o libera el pago.']);
+                }
+                cancelarOrdenDeSolicitud($pdo, $id);
                 // Desactivación lógica: se conserva el historial
                 $pdo->prepare('UPDATE solicitudes SET estado = ? WHERE id = ?')->execute(['cancelada', $id]);
                 responder(200, ['data' => ['id' => $id, 'estado' => 'cancelada']]);
