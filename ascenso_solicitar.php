@@ -120,7 +120,7 @@ function e(?string $s): string
 </head>
 <body>
 <?php require __DIR__ . '/partials/nav_profesional.php'; ?>
-<main class="panel">
+<main class="panel" id="contenido">
   <h1>Solicitar ascenso de nivel</h1>
   <p>Nivel actual: <strong><?= (int) $prof['nivel'] ?> · <?= e($niveles[(int) $prof['nivel']] ?? 'Sin verificar') ?></strong></p>
 

@@ -60,7 +60,7 @@ $servicios = $st->fetchAll();
 </head>
 <body>
 <?php require __DIR__ . '/partials/nav_profesional.php'; ?>
-<main class="panel">
+<main class="panel" id="contenido">
   <h1>Mis servicios</h1>
   <?php foreach ($errores as $e): ?><p class="error"><?= htmlspecialchars($e) ?></p><?php endforeach; ?>
 

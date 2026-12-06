@@ -47,7 +47,7 @@ function e(?string $s): string
 </head>
 <body>
 <?php require __DIR__ . '/../partials/nav_admin.php'; ?>
-<main class="panel">
+<main class="panel" id="contenido">
   <h1>Ascensos pendientes</h1>
 
   <?php if ($aviso !== ''): ?><p class="exito"><?= e($aviso) ?></p><?php endif; ?>

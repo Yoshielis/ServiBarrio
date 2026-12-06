@@ -88,7 +88,7 @@ function pe(?string $s): string
 </head>
 <body>
 <?php require __DIR__ . '/partials/nav_profesional.php'; ?>
-<main class="panel">
+<main class="panel" id="contenido">
   <h1>Portafolio</h1>
   <p class="nota">Agrega trabajos y fotos. Puedes subir JPG, PNG, WebP o GIF (máx. 5 MB) o pegar una URL https.</p>
 

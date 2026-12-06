@@ -137,7 +137,7 @@ if ($esProf)      require __DIR__ . '/partials/nav_profesional.php';
 elseif ($esAdmin) require __DIR__ . '/partials/nav_admin.php';
 else              require __DIR__ . '/partials/nav_vecino.php';
 ?>
-<main class="panel">
+<main class="panel" id="contenido">
   <h1>Solicitud #<?= $id ?></h1>
   <?php if ($aviso): ?><p class="exito"><?= htmlspecialchars($aviso) ?></p><?php endif; ?>
   <?php if ($error): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>

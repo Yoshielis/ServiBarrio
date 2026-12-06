@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 <?php require __DIR__ . '/partials/nav_profesional.php'; ?>
-<main class="panel">
+<main class="panel" id="contenido">
   <h1>Mi perfil profesional</h1>
   <?php if (isset($_GET['guardado'])): ?><p class="exito">Perfil guardado y publicado.</p><?php endif; ?>
   <?php foreach ($errores as $e): ?><p class="error"><?= htmlspecialchars($e) ?></p><?php endforeach; ?>

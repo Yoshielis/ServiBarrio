@@ -26,7 +26,7 @@ $u = Auth::usuario();
   </nav>
 </header>
 
-<main class="panel">
+<main class="panel" id="contenido">
   <h1>Política de privacidad</h1>
 
   <h2>Qué datos tratamos</h2>

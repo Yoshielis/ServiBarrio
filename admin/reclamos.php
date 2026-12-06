@@ -77,7 +77,7 @@ $reclamos = $st->fetchAll();
 </head>
 <body>
 <?php require __DIR__ . '/../partials/nav_admin.php'; ?>
-<main class="panel">
+<main class="panel" id="contenido">
   <h1>Reclamos abiertos</h1>
   <?php if ($aviso): ?><p class="exito"><?= htmlspecialchars($aviso) ?></p><?php endif; ?>
   <?php if ($error): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>

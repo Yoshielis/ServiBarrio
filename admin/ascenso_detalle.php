@@ -103,7 +103,7 @@ function e(?string $s): string
 </head>
 <body>
 <?php require __DIR__ . '/../partials/nav_admin.php'; ?>
-<main class="panel">
+<main class="panel" id="contenido">
   <p><a class="volver" href="ascensos.php">← Volver a ascensos</a></p>
   <h1>Solicitud de ascenso de <?= e($a['nombre']) ?></h1>
   <p>

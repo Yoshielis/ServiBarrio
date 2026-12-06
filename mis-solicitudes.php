@@ -30,7 +30,7 @@ $solicitudes = $st->fetchAll();
 </head>
 <body>
 <?php require __DIR__ . '/partials/nav_vecino.php'; ?>
-<main class="panel">
+<main class="panel" id="contenido">
   <h1>Mis solicitudes</h1>
   <?php if (!$solicitudes): ?>
     <p class="vacio">Aún no has hecho solicitudes. <a href="index.php">Busca un profesional</a>.</p>

@@ -53,7 +53,7 @@ $resenas = $st->fetchAll();
 </head>
 <body>
 <?php require __DIR__ . '/../partials/nav_admin.php'; ?>
-<main class="panel">
+<main class="panel" id="contenido">
   <h1>Reseñas</h1>
   <p class="nota">Las reseñas nuevas quedan pendientes hasta que las publiques.</p>
   <?php if ($aviso): ?><p class="exito"><?= htmlspecialchars($aviso) ?></p><?php endif; ?>

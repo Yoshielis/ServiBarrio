@@ -37,7 +37,7 @@ $solicitudes = $st->fetchAll();
 </head>
 <body>
 <?php require __DIR__ . '/partials/nav_profesional.php'; ?>
-<main class="panel">
+<main class="panel" id="contenido">
   <h1>Bandeja de solicitudes</h1>
   <nav class="filtros">
     <?php foreach (['pendiente'=>'Pendientes','aceptada'=>'Aceptadas','rechazada'=>'Rechazadas','completada'=>'Completadas','cancelada'=>'Canceladas','todas'=>'Todas'] as $k=>$lbl): ?>

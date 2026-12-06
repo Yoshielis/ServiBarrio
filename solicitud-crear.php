@@ -83,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 <?php require __DIR__ . '/partials/nav_vecino.php'; ?>
-<main class="panel">
+<main class="panel" id="contenido">
   <h1>Solicitar servicio</h1>
 
   <section class="tarjeta">
