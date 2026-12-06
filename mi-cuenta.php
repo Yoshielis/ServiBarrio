@@ -140,6 +140,9 @@ $historial = $st->fetchAll();
 <header class="cabecera">
   <a class="marca" href="index.php">ServiBarrio</a>
   <nav class="nav-publica"><a href="logout.php">Salir</a></nav>
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 </header>
 

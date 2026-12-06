@@ -78,6 +78,7 @@ function e(?string $s): string {
 
 <header>
 <<<<<<< HEAD
+<<<<<<< HEAD
   <a class="marca" href="inicio.php"><img class="sb-brand-logo" src="img/icons/logo_servibarrio.png" alt="" width="44" height="44"><span>ServiBarrio</span></a>
   <div class="header-acciones">
     <?php require __DIR__ . '/partials/back.php'; ?>
@@ -94,6 +95,8 @@ function e(?string $s): string {
   </details>
   </div>
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
   <a class="marca" href="index.php">ServiBarrio</a>
   <nav>
     <?php if ($u): ?>
@@ -131,10 +134,15 @@ function e(?string $s): string {
     <?php if ($u && (int) $u['id'] === (int) $p['usuario_id']): ?>
       <a class="btn secundario" href="mis-servicios.php">Editar mi perfil</a>
 <<<<<<< HEAD
+<<<<<<< HEAD
     <?php elseif ($u && $u['rol'] === 'vecino' && (int) $p['acepta_solicitudes'] === 1): ?>
       <a class="btn" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar servicio</a>
     <?php elseif ($u && $u['rol'] === 'vecino'): ?>
       <p class="nota">Este profesional no está recibiendo solicitudes en este momento.</p>
+=======
+    <?php elseif ($u && $u['rol'] === 'vecino'): ?>
+      <a class="btn" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar servicio</a>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 =======
     <?php elseif ($u && $u['rol'] === 'vecino'): ?>
       <a class="btn" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar servicio</a>
@@ -181,11 +189,15 @@ function e(?string $s): string {
             </strong>
             <?php if ($u && $u['rol'] === 'vecino'): ?>
 <<<<<<< HEAD
+<<<<<<< HEAD
               <?php if ((int) $p['acepta_solicitudes'] === 1): ?>
                 <a class="btn pequeno" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar</a>
               <?php else: ?>
                 <span class="nota">No disponible</span>
               <?php endif; ?>
+=======
+              <a class="btn pequeno" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar</a>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 =======
               <a class="btn pequeno" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar</a>
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)

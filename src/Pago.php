@@ -41,6 +41,7 @@ final class Pago
         if (!$o) throw new RuntimeException('Orden inexistente.');
         if ($o['metodo'] === 'efectivo') {
 <<<<<<< HEAD
+<<<<<<< HEAD
             // En efectivo no hay cobro en línea: la orden queda retenida hasta
             // que el vecino confirme que el trabajo se realizó.
             $pdo->prepare(
@@ -48,6 +49,8 @@ final class Pago
                   WHERE id = ? AND estado = 'pendiente'"
             )->execute([$ordenId]);
 
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 =======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
             return 'solicitud_detalle.php?id=' . (int) $o['solicitud_id'] . '&pago=efectivo';

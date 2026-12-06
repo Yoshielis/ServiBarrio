@@ -15,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accion = $_POST['accion'] ?? '';
     if ($uid && $uid !== (int) $u['id']) {
 <<<<<<< HEAD
+<<<<<<< HEAD
         $existe = $pdo->prepare('SELECT id, rol FROM usuarios WHERE id = ?');
         $existe->execute([$uid]);
         $objetivo = $existe->fetch();
@@ -25,6 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 =======
         if ($accion === 'desactivar') {
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
+        if ($accion === 'desactivar') {
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
             $pdo->prepare('UPDATE usuarios SET activo = 0 WHERE id = ?')->execute([$uid]);
             Contacto::auditar($uid, 'desactivado_por_admin', 'admin ' . $u['id']);
             $aviso = 'Usuario desactivado.';
@@ -32,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare('UPDATE usuarios SET activo = 1 WHERE id = ?')->execute([$uid]);
             Contacto::auditar($uid, 'reactivado_por_admin', 'admin ' . $u['id']);
             $aviso = 'Usuario reactivado.';
+<<<<<<< HEAD
 <<<<<<< HEAD
         } elseif ($accion === 'eliminar') {
             // El historial (solicitudes, pagos, reseñas) se borra en cascada:
@@ -85,10 +90,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $aviso = 'No puedes desactivar tu propia cuenta.';
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
+        }
+    } else {
+        $aviso = 'No puedes desactivar tu propia cuenta.';
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     }
 }
 
 $q = trim($_GET['q'] ?? '');
+<<<<<<< HEAD
 <<<<<<< HEAD
 $rol = $_GET['rol'] ?? 'todos';
 $roles = ['todos', 'vecino', 'profesional', 'admin'];
@@ -117,6 +128,8 @@ foreach ($pdo->query('SELECT rol, COUNT(*) AS total FROM usuarios GROUP BY rol')
     $stats[$row['rol']] = (int) $row['total'];
 }
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 $sql = 'SELECT id, nombre, email, telefono, rol, email_confirmado, activo, creado_en FROM usuarios';
 $params = [];
 if ($q !== '') {
@@ -127,6 +140,9 @@ $sql .= ' ORDER BY id DESC LIMIT 200';
 $st = $pdo->prepare($sql);
 $st->execute($params);
 $usuarios = $st->fetchAll();
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 ?>
 <!doctype html>
@@ -139,8 +155,11 @@ $usuarios = $st->fetchAll();
 </head>
 <body>
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 =======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 <?php require __DIR__ . '/../partials/nav_admin.php'; ?>
@@ -148,6 +167,7 @@ $usuarios = $st->fetchAll();
   <h1>Usuarios</h1>
   <?php if ($aviso): ?><p class="exito"><?= htmlspecialchars($aviso) ?></p><?php endif; ?>
 
+<<<<<<< HEAD
 <<<<<<< HEAD
   <section class="tarjeta" aria-labelledby="seccion-usuarios">
     <h2 id="seccion-usuarios">Usuarios y roles</h2>
@@ -172,10 +192,15 @@ $usuarios = $st->fetchAll();
     </form>
   </section>
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
   <form method="get" class="buscador">
     <input type="search" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="Nombre o correo">
     <button class="btn">Buscar</button>
   </form>
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 
   <table class="tabla">
@@ -183,6 +208,7 @@ $usuarios = $st->fetchAll();
     <tbody>
     <?php foreach ($usuarios as $x): ?>
       <tr>
+<<<<<<< HEAD
 <<<<<<< HEAD
         <td>
           <strong><?= htmlspecialchars($x['nombre']) ?></strong>
@@ -192,10 +218,14 @@ $usuarios = $st->fetchAll();
 =======
         <td><?= htmlspecialchars($x['nombre']) ?></td>
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
+        <td><?= htmlspecialchars($x['nombre']) ?></td>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
         <td><?= htmlspecialchars($x['email']) ?></td>
         <td><?= htmlspecialchars($x['rol']) ?></td>
         <td><?= $x['email_confirmado'] ? 'Sí' : 'No' ?></td>
         <td><?= $x['activo'] ? 'Activo' : 'Inactivo' ?></td>
+<<<<<<< HEAD
 <<<<<<< HEAD
         <td class="admin-actions">
           <?php if ((int) $x['id'] === (int) $u['id']): ?>
@@ -206,11 +236,16 @@ $usuarios = $st->fetchAll();
         <td>
           <form method="post" class="inline">
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
+        <td>
+          <form method="post" class="inline">
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
             <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
             <input type="hidden" name="id" value="<?= (int) $x['id'] ?>">
             <button class="btn mini" name="accion" value="<?= $x['activo'] ? 'desactivar' : 'reactivar' ?>">
               <?= $x['activo'] ? 'Desactivar' : 'Reactivar' ?>
             </button>
+<<<<<<< HEAD
 <<<<<<< HEAD
             <label class="sr-only" for="rol-<?= (int) $x['id'] ?>">Nuevo rol</label>
             <select id="rol-<?= (int) $x['id'] ?>" name="nuevo_rol">
@@ -223,6 +258,9 @@ $usuarios = $st->fetchAll();
                     onclick="return confirm('¿Eliminar este usuario y todo su historial? No se puede deshacer.');">Eliminar</button>
           </form>
           <?php endif; ?>
+=======
+          </form>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 =======
           </form>
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)

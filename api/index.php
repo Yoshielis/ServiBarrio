@@ -4,7 +4,10 @@ require __DIR__ . '/../src/Database.php';
 require __DIR__ . '/../src/Auth.php';
 require __DIR__ . '/../src/Validador.php';
 <<<<<<< HEAD
+<<<<<<< HEAD
 require __DIR__ . '/../src/Pago.php';
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 =======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 

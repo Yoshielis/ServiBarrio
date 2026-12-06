@@ -24,6 +24,7 @@ $aviso = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
 <<<<<<< HEAD
+<<<<<<< HEAD
     $accion = $_POST['accion'] ?? 'crear';
     $id = (int) ($_POST['id'] ?? 0);
 
@@ -76,6 +77,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 
     $titulo = trim($_POST['titulo'] ?? '');
     $descripcion = trim($_POST['descripcion'] ?? '');
@@ -113,6 +116,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $aviso = 'Imagen del portafolio agregada.';
         $_POST = [];
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     }
 }
@@ -140,22 +146,29 @@ function pe(?string $s): string
 </head>
 <body>
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 <?php require __DIR__ . '/partials/nav_profesional.php'; ?>
 <main class="panel">
   <h1>Portafolio</h1>
   <p class="nota">Agrega trabajos y fotos. JPG/PNG/WebP/GIF máx. 5 MB o URL https. Editar no borra imagen si no subes una nueva.</p>
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 <?php require __DIR__ . '/partials/nav_profesional.php'; ?>
 <main class="panel">
   <h1>Portafolio</h1>
   <p class="nota">Agrega trabajos y fotos. Puedes subir JPG, PNG, WebP o GIF (máx. 5 MB) o pegar una URL https.</p>
 
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
   <?php if ($aviso): ?><p class="exito"><?= pe($aviso) ?></p><?php endif; ?>
   <?php foreach ($errores as $e): ?><p class="error"><?= pe($e) ?></p><?php endforeach; ?>
 
   <section class="tarjeta">
+<<<<<<< HEAD
 <<<<<<< HEAD
     <h2>Agregar</h2>
     <form method="post" enctype="multipart/form-data" class="formulario">
@@ -168,6 +181,8 @@ function pe(?string $s): string
       <label>Texto alternativo <input name="texto_alt" maxlength="160"></label>
       <button class="btn">Agregar</button>
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     <form method="post" enctype="multipart/form-data" class="formulario">
       <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
       <label>Título del trabajo
@@ -186,13 +201,22 @@ function pe(?string $s): string
         <input name="texto_alt" maxlength="160" value="<?= pe($_POST['texto_alt'] ?? '') ?>">
       </label>
       <button class="btn">Agregar al portafolio</button>
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     </form>
   </section>
 
   <h2>Mi portafolio</h2>
 <<<<<<< HEAD
+<<<<<<< HEAD
   <?php if (!$portafolio): ?><p class="vacio">Todavía no hay trabajos.</p><?php else: ?>
+=======
+  <?php if (!$portafolio): ?>
+    <p class="vacio">Todavía no hay trabajos.</p>
+  <?php else: ?>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 =======
   <?php if (!$portafolio): ?>
     <p class="vacio">Todavía no hay trabajos.</p>
@@ -202,6 +226,7 @@ function pe(?string $s): string
       <?php foreach ($portafolio as $item): ?>
         <li class="tarjeta">
           <?php if (!empty($item['imagen'])): ?>
+<<<<<<< HEAD
 <<<<<<< HEAD
             <a class="image-zoom" href="<?= pe(Imagen::url($item['imagen'])) ?>" data-lightbox data-caption="<?= pe($item['titulo']) ?>">
               <img src="<?= pe(Imagen::url($item['imagen'])) ?>" alt="<?= pe($item['texto_alt'] ?? $item['titulo']) ?>" loading="lazy">
@@ -229,10 +254,15 @@ function pe(?string $s): string
             <button class="btn mini peligro">Eliminar</button>
           </form>
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
             <img src="<?= pe(Imagen::url($item['imagen'])) ?>" alt="<?= pe($item['texto_alt'] ?? $item['titulo']) ?>" loading="lazy">
           <?php endif; ?>
           <h3><?= pe($item['titulo']) ?></h3>
           <p class="resumen"><?= pe($item['descripcion'] ?? '') ?></p>
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
         </li>
       <?php endforeach; ?>
@@ -240,7 +270,10 @@ function pe(?string $s): string
   <?php endif; ?>
 </main>
 <<<<<<< HEAD
+<<<<<<< HEAD
 <?php require __DIR__ . '/partials/lightbox.php'; ?>
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 =======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 </body>

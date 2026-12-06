@@ -1,6 +1,7 @@
 <?php
 $u = Auth::usuario();
 <<<<<<< HEAD
+<<<<<<< HEAD
 $base = Auth::baseUrl();
 ?>
 <header class="cabecera header-vecino header-role" data-role="vecino">
@@ -21,6 +22,8 @@ $base = Auth::baseUrl();
   </details>
   </div>
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 ?>
 <header class="cabecera">
   <a class="marca" href="index.php">ServiBarrio</a>
@@ -30,5 +33,8 @@ $base = Auth::baseUrl();
     <a href="mi-cuenta.php">Mi cuenta</a>
     <a href="logout.php">Salir</a>
   </nav>
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 </header>

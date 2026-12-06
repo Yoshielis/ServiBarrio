@@ -11,8 +11,12 @@ $sid = (int) ($_GET['solicitud'] ?? $_POST['solicitud'] ?? 0);
 
 $st = $pdo->prepare(
 <<<<<<< HEAD
+<<<<<<< HEAD
     'SELECT s.id, s.usuario_id, s.estado, o.id AS orden_id, o.estado AS estado_pago
        FROM solicitudes s
+=======
+    'SELECT s.id, s.usuario_id, o.id AS orden_id FROM solicitudes s
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 =======
     'SELECT s.id, s.usuario_id, o.id AS orden_id FROM solicitudes s
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
@@ -27,6 +31,7 @@ if (!$s || ((int) $s['usuario_id'] !== (int) $u['id'] && $u['rol'] !== 'admin'))
 
 $errores = [];
 $aviso = '';
+<<<<<<< HEAD
 <<<<<<< HEAD
 $motivo = trim($_POST['motivo'] ?? '');
 
@@ -69,6 +74,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errores[] = 'No se pudo registrar el reclamo. Verifica que no exista otro abierto o en revisión.';
         }
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
@@ -80,6 +87,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare('INSERT INTO reclamos (orden_id, usuario_id, motivo) VALUES (?,?,?)')
             ->execute([(int) $s['orden_id'], $u['id'], $motivo]);
         $aviso = 'Reclamo registrado. Un administrador lo revisará antes de liberar el pago.';
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     }
 }
@@ -93,6 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<<<<<<< HEAD
 <<<<<<< HEAD
 
 <div class="auth-topbar"><?php require __DIR__ . '/partials/back.php'; ?></div>
@@ -118,6 +129,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <p><a class="btn secundario" href="solicitud_detalle.php?id=<?= (int) $sid ?>">Volver a la solicitud</a></p>
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 <main class="panel">
   <h1>Abrir reclamo · Solicitud #<?= $sid ?></h1>
   <?php if ($aviso): ?><p class="exito"><?= htmlspecialchars($aviso) ?></p><?php endif; ?>
@@ -131,6 +144,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </label>
     <button class="btn">Enviar reclamo</button>
   </form>
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 </main>
 </body>

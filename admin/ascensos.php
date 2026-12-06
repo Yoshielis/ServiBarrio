@@ -53,8 +53,11 @@ $pendientes = $st->fetchAll();
 </head>
 <body>
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 =======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 <?php require __DIR__ . '/../partials/nav_admin.php'; ?>

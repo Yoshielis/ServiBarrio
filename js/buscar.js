@@ -21,11 +21,14 @@ async function pintar() {
       ? datos.map(p => `
           <li class="tarjeta">
 <<<<<<< HEAD
+<<<<<<< HEAD
             <h3><a href="perfil_publico.php?id=${encodeURIComponent(p.id)}">${esc(p.nombre)}</a>
               <span class="nivel nivel-${Number(p.nivel) || 0}">Nivel ${Number(p.nivel) || 0}</span></h3>
             <p>${esc(p.categoria)} · ${esc(p.zona)}</p>
             <p>${esc((p.descripcion || '').slice(0, 120))}…</p>
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
             <h3><a href="perfil_publico.php?id=${encodeURIComponent(p.id)}">${p.nombre}</a>
               <span class="nivel nivel-${p.nivel}">Nivel ${p.nivel}</span></h3>
             <p>${p.categoria} · ${p.zona}</p>

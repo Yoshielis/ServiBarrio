@@ -83,6 +83,7 @@ function e(?string $s): string
     return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 }
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 /** Devuelve término normalizado + sinónimos para búsqueda no exacta. */
 function servibarrio_terminos_busqueda(string $q): array
@@ -124,6 +125,8 @@ function servibarrio_terminos_busqueda(string $q): array
     $terminos = array_values(array_unique(array_filter(array_map('trim', $terminos))));
     return array_slice($terminos, 0, 12);
 }
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 =======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 ?>
@@ -303,7 +306,11 @@ function servibarrio_terminos_busqueda(string $q): array
 <?php require __DIR__ . '/partials/lightbox.php'; ?>
 <footer>
 <<<<<<< HEAD
+<<<<<<< HEAD
   <a href="inicio.php">Inicio</a> · <a href="miembros.php">Miembros</a> · <a href="terminos.php">Términos</a> · <a href="privacidad.php">Privacidad</a>
+=======
+  <a href="terminos.php">Términos</a> · <a href="privacidad.php">Privacidad</a>
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 =======
   <a href="terminos.php">Términos</a> · <a href="privacidad.php">Privacidad</a>
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)

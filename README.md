@@ -51,12 +51,15 @@ Usa una base vacía para importar por primera vez. Las credenciales demo del SQL
 8. Abre `http://localhost/Directorio-de-Servicios-Verificados-del-Barrio/`.
 9. Para la API, verifica que `AllowOverride All` esté activo en Apache. `api/.htaccess` contiene rewrite a `api/index.php`.
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 ## Tareas programadas y moderación
 
 - `cron/liberar_automatico.php` solo se ejecuta desde la CLI (no por navegador). Programa, por ejemplo: `php cron/liberar_automatico.php` una vez al día. Libera pagos retenidos por más de 7 días, salvo que tengan un reclamo abierto o en revisión.
 - Las reseñas nuevas quedan en estado `pendiente`; un administrador las publica u oculta en `admin/resenas.php`.
 - Los pagos en efectivo quedan retenidos al confirmar el método y se liberan cuando el vecino confirma que el trabajo se realizó.
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 =======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 

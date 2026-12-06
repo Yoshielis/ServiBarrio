@@ -29,6 +29,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 =======
     Pago::liberar($ordenId, (int) $u['id']);
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     header('Location: solicitud_detalle.php?id=' . (int) $o['solicitud_id'] . '&liberado=1');
     exit;

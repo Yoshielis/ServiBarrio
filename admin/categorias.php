@@ -14,6 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accion = $_POST['accion'] ?? '';
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     if ($accion === 'crear' || $accion === 'editar') {
         $nombre = trim($_POST['nombre'] ?? '');
         $descripcion = trim($_POST['descripcion'] ?? '');
@@ -64,6 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } catch (PDOException $e) {
                 $errores['nombre'] = 'Nombre o slug ya existe.';
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     if ($accion === 'crear') {
         $nombre = trim($_POST['nombre'] ?? '');
         $v = (new Validador())->requerido('nombre', $nombre)->minimo('nombre', $nombre, 3);
@@ -74,6 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $aviso = 'Categoría creada.';
             } catch (PDOException $e) {
                 $errores['nombre'] = 'Esa categoría ya existe.';
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
             }
         }
@@ -84,6 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare('UPDATE categorias SET activa = 1 - activa WHERE id = ?')->execute([$cid]);
         $aviso = 'Estado de la categoría actualizado.';
     }
+<<<<<<< HEAD
 <<<<<<< HEAD
 
     if ($accion === 'eliminar') {
@@ -105,12 +112,17 @@ $categorias = $pdo->query(
 
 function ch(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 }
 
 $categorias = $pdo->query(
     'SELECT c.*, (SELECT COUNT(*) FROM profesionales p WHERE p.categoria_id = c.id) AS total
        FROM categorias c ORDER BY c.nombre'
 )->fetchAll();
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 ?>
 <!doctype html>
@@ -122,6 +134,7 @@ $categorias = $pdo->query(
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
+<<<<<<< HEAD
 <<<<<<< HEAD
 
 <?php require __DIR__ . '/../partials/nav_admin.php'; ?>
@@ -177,6 +190,8 @@ $categorias = $pdo->query(
         </td>
       </tr>
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 <?php require __DIR__ . '/../partials/nav_admin.php'; ?>
 <main class="panel">
   <h1>Categorías</h1>
@@ -201,11 +216,15 @@ $categorias = $pdo->query(
           </form>
         </td>
       </tr>
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
     <?php endforeach; ?>
     </tbody>
   </table>
 
+<<<<<<< HEAD
 <<<<<<< HEAD
   <section class="tarjeta category-form-wrap">
     <details class="category-editor">
@@ -228,12 +247,17 @@ $categorias = $pdo->query(
     </details>
   </section>
 =======
+=======
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
   <form method="post">
     <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
     <input type="hidden" name="accion" value="crear">
     <label>Nueva categoría <input name="nombre" required></label>
     <button class="btn">Crear</button>
   </form>
+<<<<<<< HEAD
+>>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+=======
 >>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 </main>
 </body>
