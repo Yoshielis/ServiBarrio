@@ -163,18 +163,66 @@ $historial = $st->fetchAll();
       <form method="post" class="formulario">
         <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
         <input type="hidden" name="accion" value="password">
-        <label>
-          <span>Contraseña actual</span>
-          <input type="password" name="actual" autocomplete="current-password" required>
-        </label>
-        <label>
-          <span>Nueva contraseña</span>
-          <input type="password" name="nueva" autocomplete="new-password" required>
-        </label>
-        <label>
-          <span>Repetir nueva</span>
-          <input type="password" name="nueva2" autocomplete="new-password" required>
-        </label>
+        <div class="password-form-field">
+          <label for="cuenta-password-actual">Contraseña actual</label>
+          <div class="password-field">
+            <input id="cuenta-password-actual" type="password" name="actual" autocomplete="current-password" required>
+            <button type="button" class="password-toggle" data-password-toggle aria-controls="cuenta-password-actual"
+                    aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+              <svg class="password-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <g data-eye-open>
+                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </g>
+                <g data-eye-hidden hidden>
+                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="m3 3 18 18"/>
+                </g>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="password-form-field">
+          <label for="cuenta-password-nueva">Nueva contraseña</label>
+          <div class="password-field">
+            <input id="cuenta-password-nueva" type="password" name="nueva" autocomplete="new-password" required>
+            <button type="button" class="password-toggle" data-password-toggle aria-controls="cuenta-password-nueva"
+                    aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+              <svg class="password-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <g data-eye-open>
+                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </g>
+                <g data-eye-hidden hidden>
+                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5-6.75-9.75-6.75S2.25 12 2.25 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="m3 3 18 18"/>
+                </g>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="password-form-field">
+          <label for="cuenta-password-repetir">Repetir nueva</label>
+          <div class="password-field">
+            <input id="cuenta-password-repetir" type="password" name="nueva2" autocomplete="new-password" required>
+            <button type="button" class="password-toggle" data-password-toggle aria-controls="cuenta-password-repetir"
+                    aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+              <svg class="password-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <g data-eye-open>
+                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </g>
+                <g data-eye-hidden hidden>
+                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5-6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="m3 3 18 18"/>
+                </g>
+              </svg>
+            </button>
+          </div>
+        </div>
         <button class="btn">Cambiar contraseña</button>
       </form>
     </section>
@@ -253,5 +301,6 @@ $historial = $st->fetchAll();
 
   </div>
 </main>
+<script src="<?= u('resources/js/password-toggle.js') ?>" defer></script>
 </body>
 </html>

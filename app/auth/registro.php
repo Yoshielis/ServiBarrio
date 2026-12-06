@@ -69,59 +69,115 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crear cuenta · ServiBarrio</title>
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
+  <link rel="stylesheet" href="<?= u('resources/css/inicio.css') ?>">
 </head>
-<body class="auth">
-<main class="caja-auth">
+<body class="auth register-page">
+<header class="login-header">
+  <a class="auth-brand sb-brand" href="<?= u('app/paginas/inicio.php') ?>">
+    <img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44">
+    <span>ServiBarrio</span>
+  </a>
+  <div class="login-header-actions">
+    <span>¿Ya tienes cuenta?</span>
+    <a class="login-register-link" href="<?= u('app/auth/login.php') ?>">Inicia sesión</a>
+    <?php require __DIR__ . '/../../resources/partials/back.php'; ?>
+  </div>
+</header>
+
+<main class="caja-auth register-card">
+  <p class="eyebrow">Únete a tu comunidad</p>
   <h1>Crear cuenta</h1>
-  <form method="post" novalidate>
+  <p class="register-intro">Completa tus datos para empezar a conectar con los servicios de tu barrio.</p>
+  <form method="post" class="registration-form" novalidate>
     <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
 
-    <label>Nombre completo
-      <input name="nombre" value="<?= htmlspecialchars($datos['nombre']) ?>" required>
-      <?php if (isset($errores['nombre'])): ?><em class="error"><?= $errores['nombre'] ?></em><?php endif; ?>
-    </label>
+    <div class="registration-fields">
+      <label>Nombre completo
+        <input name="nombre" value="<?= htmlspecialchars($datos['nombre']) ?>" autocomplete="name" required>
+        <?php if (isset($errores['nombre'])): ?><em class="error"><?= $errores['nombre'] ?></em><?php endif; ?>
+      </label>
 
-    <label>Correo electrónico
-      <input type="email" name="email" value="<?= htmlspecialchars($datos['email']) ?>" required>
-      <?php if (isset($errores['email'])): ?><em class="error"><?= $errores['email'] ?></em><?php endif; ?>
-    </label>
+      <label>Correo electrónico
+        <input type="email" name="email" value="<?= htmlspecialchars($datos['email']) ?>" autocomplete="email" required>
+        <?php if (isset($errores['email'])): ?><em class="error"><?= $errores['email'] ?></em><?php endif; ?>
+      </label>
 
-    <label>Teléfono
-      <input name="telefono" value="<?= htmlspecialchars($datos['telefono']) ?>" required>
-      <?php if (isset($errores['telefono'])): ?><em class="error"><?= $errores['telefono'] ?></em><?php endif; ?>
-    </label>
+      <label>Teléfono
+        <input type="tel" name="telefono" value="<?= htmlspecialchars($datos['telefono']) ?>" autocomplete="tel" required>
+        <?php if (isset($errores['telefono'])): ?><em class="error"><?= $errores['telefono'] ?></em><?php endif; ?>
+      </label>
 
-    <fieldset>
-      <legend>Quiero registrarme como</legend>
-      <label><input type="radio" name="rol" value="vecino" <?= $datos['rol']==='vecino'?'checked':'' ?>> Vecino</label>
-      <label><input type="radio" name="rol" value="profesional" <?= $datos['rol']==='profesional'?'checked':'' ?>> Profesional</label>
-    </fieldset>
+      <fieldset class="registration-role">
+        <legend>Quiero registrarme como</legend>
+        <div class="registration-role-options">
+          <label><input type="radio" name="rol" value="vecino" <?= $datos['rol']==='vecino'?'checked':'' ?>> Vecino</label>
+          <label><input type="radio" name="rol" value="profesional" <?= $datos['rol']==='profesional'?'checked':'' ?>> Profesional</label>
+        </div>
+      </fieldset>
 
-    <label>Contraseña
-      <input type="password" name="password" required>
-      <?php if (isset($errores['password'])): ?><em class="error"><?= $errores['password'] ?></em><?php endif; ?>
-    </label>
+      <div class="registration-field">
+        <label for="registro-password">Contraseña</label>
+        <div class="password-field">
+          <input id="registro-password" type="password" name="password" autocomplete="new-password" required>
+          <button type="button" class="password-toggle" data-password-toggle aria-controls="registro-password"
+                  aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+            <svg class="password-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <g data-eye-open>
+                <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </g>
+              <g data-eye-hidden hidden>
+                <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path d="m3 3 18 18"/>
+              </g>
+            </svg>
+          </button>
+        </div>
+        <?php if (isset($errores['password'])): ?><em class="error"><?= $errores['password'] ?></em><?php endif; ?>
+      </div>
 
-    <label>Repetir contraseña
-      <input type="password" name="password2" required>
-      <?php if (isset($errores['password2'])): ?><em class="error"><?= $errores['password2'] ?></em><?php endif; ?>
-    </label>
+      <div class="registration-field">
+        <label for="registro-password2">Repetir contraseña</label>
+        <div class="password-field">
+          <input id="registro-password2" type="password" name="password2" autocomplete="new-password" required>
+          <button type="button" class="password-toggle" data-password-toggle aria-controls="registro-password2"
+                  aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+            <svg class="password-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <g data-eye-open>
+                <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </g>
+              <g data-eye-hidden hidden>
+                <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path d="m3 3 18 18"/>
+              </g>
+            </svg>
+          </button>
+        </div>
+        <?php if (isset($errores['password2'])): ?><em class="error"><?= $errores['password2'] ?></em><?php endif; ?>
+      </div>
+    </div>
 
-    <label class="check">
-      <input type="checkbox" name="mayor_de_edad" <?= isset($_POST['mayor_de_edad'])?'checked':'' ?>>
-      Confirmo que soy mayor de edad
-      <?php if (isset($errores['mayor_de_edad'])): ?><em class="error"><?= $errores['mayor_de_edad'] ?></em><?php endif; ?>
-    </label>
+    <div class="registration-consents">
+      <label class="check">
+        <input type="checkbox" name="mayor_de_edad" <?= isset($_POST['mayor_de_edad'])?'checked':'' ?>>
+        <span>Confirmo que soy mayor de edad</span>
+        <?php if (isset($errores['mayor_de_edad'])): ?><em class="error"><?= $errores['mayor_de_edad'] ?></em><?php endif; ?>
+      </label>
 
-    <label class="check">
-      <input type="checkbox" name="terminos" <?= isset($_POST['terminos'])?'checked':'' ?>>
-      Acepto los <a href="<?= u('docs/legal.md') ?>" target="_blank">términos</a> y la <a href="<?= u('docs/legal.md') ?>" target="_blank">política de privacidad</a>
-      <?php if (isset($errores['terminos'])): ?><em class="error"><?= $errores['terminos'] ?></em><?php endif; ?>
-    </label>
+      <label class="check">
+        <input type="checkbox" name="terminos" <?= isset($_POST['terminos'])?'checked':'' ?>>
+        <span>Acepto los <a href="<?= u('docs/legal.md') ?>" target="_blank">términos</a> y la <a href="<?= u('docs/legal.md') ?>" target="_blank">política de privacidad</a></span>
+        <?php if (isset($errores['terminos'])): ?><em class="error"><?= $errores['terminos'] ?></em><?php endif; ?>
+      </label>
+    </div>
 
-    <button class="btn">Crear cuenta</button>
+    <button class="btn registration-submit">Crear cuenta</button>
   </form>
-  <p>¿Ya tienes cuenta? <a href="<?= u('app/auth/login.php') ?>">Inicia sesión</a></p>
+  <p class="register-login-link">¿Ya tienes cuenta? <a href="<?= u('app/auth/login.php') ?>">Inicia sesión</a></p>
 </main>
+<script src="<?= u('resources/js/password-toggle.js') ?>" defer></script>
 </body>
 </html>

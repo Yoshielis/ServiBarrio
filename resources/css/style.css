@@ -863,3 +863,333 @@ form.formulario select { width: 100% !important; }
   .cuenta,
   .caja-auth { width: calc(100% - 1rem) !important; max-width: 100% !important; }
 }
+
+/* ServiBarrio: logo global en todas las páginas visualizables */
+.sb-global-logo { display:inline-flex; align-items:center; justify-content:center; width:52px; height:52px; margin:.5rem; padding:3px; border-radius:12px; background:#fff; border:1px solid #ded4c7; box-shadow:0 4px 14px rgba(74,44,26,.12); flex:0 0 auto; }
+.sb-global-logo img { width:44px !important; height:44px !important; max-width:none !important; object-fit:contain; display:block; }
+.sb-global-logo:hover { transform:translateY(-1px); }
+
+/* Headers siempre visibles */
+header, .cabecera, .landing-nav {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  background: #fff !important;
+  color: #000 !important;
+}
+header a, .cabecera a, .landing-nav a { color:#000 !important; }
+.sb-global-logo { max-width:44px !important; max-height:44px !important; }
+/* Botones independientes: retroceso no es cerrar sesión */
+.btn-back, .btn-logout { color:#000 !important; background:#fff !important; border:1px solid #000 !important; border-radius:999px !important; padding:.45rem .8rem !important; cursor:pointer !important; font-weight:700 !important; }
+.btn-logout { color:#000 !important; border-color:#a8321f !important; }
+/* Marca: logo siempre al lado del nombre; nunca flotando fuera del header */
+.sb-brand-logo, .sb-global-logo { width:44px !important; height:44px !important; max-width:44px !important; max-height:44px !important; object-fit:contain !important; flex:0 0 auto !important; margin:0 !important; padding:3px !important; border-radius:12px !important; background:#fff !important; }
+.marca, .landing-brand, .auth-brand { display:inline-flex !important; align-items:center !important; gap:.65rem !important; min-width:0 !important; }
+.marca span, .landing-brand span, .auth-brand span { color:#000 !important; }
+.auth-brand { margin:.75rem; text-decoration:none !important; font-weight:850 !important; }
+/* Roles */
+.header-role { border-bottom:3px solid #000 !important; }
+.header-vecino { border-bottom-color:#a16207 !important; }
+.header-profesional { border-bottom-color:#b45309 !important; }
+.header-admin { border-bottom-color:#a8321f !important; }
+.header-index { border-bottom-color:#2e1a0f !important; }
+.role-badge { border:1px solid #000 !important; border-radius:999px !important; padding:.15rem .45rem !important; font-size:.72rem !important; color:#000 !important; background:#fff !important; white-space:nowrap !important; }
+.btn-logout { border:1px solid #a8321f !important; border-radius:999px !important; padding:.45rem .8rem !important; background:#fff !important; color:#000 !important; font-weight:800 !important; }
+.btn-back { display:inline-flex !important; align-items:center !important; margin:.75rem; padding:.45rem .85rem; border:1px solid #000 !important; border-radius:999px !important; background:#fff !important; color:#000 !important; cursor:pointer !important; font-weight:800 !important; }
+/* Formularios de categorías colapsables */
+.category-editor { margin-top:.75rem; }
+.category-editor > summary { list-style:none; cursor:pointer; display:inline-flex; align-items:center; gap:.35rem; padding:.45rem .75rem; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-weight:800; }
+.category-editor > summary::-webkit-details-marker { display:none; }
+.category-editor > summary::before { content:'+ '; }
+.category-editor[open] > summary::before { content:'− '; }
+.category-editor .formulario { margin-top:.75rem; padding:.75rem; border:1px solid #ded4c7; border-radius:14px; background:#faf6ef; }
+.category-form-wrap { margin-top:1.25rem; }
+/* Menú real: el desplegable debe quedar por encima del contenido */
+header .nav-publica, header nav:not(.menu-actions), .landing-nav > nav, .header-role > nav { display:none; }
+header > .nav-publica, .header-role > .nav-publica, .landing-nav > nav { display:none; }
+.nav-menu {
+  position: relative;
+  margin-left: auto;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+.nav-menu > summary { list-style:none; display:inline-flex; align-items:center; gap:.5rem; padding:.55rem .85rem; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-weight:850; cursor:pointer; }
+.nav-menu > summary::-webkit-details-marker { display:none; }
+.nav-menu > summary::marker { content:''; }
+.nav-menu[open] > summary { background:#000; color:#fff !important; }
+.nav-menu[open] > nav { display:flex !important; flex-direction:column; align-items:stretch; gap:.25rem; width:min(320px,calc(100vw - 2rem)); margin-top:.5rem; padding:.75rem; border:1px solid #000; border-radius:14px; background:#fff; box-shadow:0 18px 42px rgba(0,0,0,.16); z-index:1001; }
+.nav-menu nav a { padding:.55rem .65rem !important; border-radius:10px !important; color:#000 !important; }
+.nav-menu nav a:hover { background:#f3e8dc !important; }
+.nav-menu .menu-actions { display:flex; flex-direction:column; gap:.4rem; margin-top:.4rem; }
+.menu-icon { width:16px; height:2px; background:currentColor; position:relative; display:inline-block; }
+.menu-icon::before,.menu-icon::after { content:''; position:absolute; left:0; width:16px; height:2px; background:currentColor; }
+.menu-icon::before { top:-5px; } .menu-icon::after { top:5px; }
+@media (max-width:760px) { .role-badge { display:none; } }
+/* Contraste: fondos chocolate/oscuros/azules -> letras blancas; no bordes negros sobre oscuro */
+.hero-panel, .hero-panel h1,.hero-panel h2,.hero-panel h3,.hero-panel p,.hero-panel span,.hero-panel strong,
+.final-cta, .final-cta h1,.final-cta h2,.final-cta h3,.final-cta p,.final-cta span,.final-cta strong,
+.orbit, .orbit-node, .orbit-node *,
+.primary,.primary *,.btn,.btn *,button,button *,
+.role-tabs button[aria-selected='true'],.role-tabs button[aria-selected='true'] *,
+.nivel-4,.header-vecino,.header-profesional,.header-admin,.header-role { color:#fff !important; }
+.orbit-core { color:#000 !important; background:#f3e8dc !important; }
+.orbit-core.orbit-logo { background:#fff !important; }
+.nivel-4 { background:#2e1a0f !important; border-color:#2e1a0f !important; }
+.header-vecino { background:#a16207 !important; }
+.header-profesional { background:#7c2d12 !important; }
+.header-admin { background:#4a2c1a !important; }
+/* Acento cálido chocolate en vez de azul */
+:root { --sb-primary:#a16207 !important; --sb-primary-dark:#7c2d12 !important; --sb-accent:#b45309 !important; }
+.header-role a,.header-role summary,.header-role .marca span,.header-role .role-badge,.header-role .btn-logout,.header-role .nav-publica a { color:#fff !important; }
+.header-role .role-badge { background:transparent !important; border-color:#fff !important; }
+.header-role .sb-brand-logo { background:#fff !important; }
+.header-role .nav-menu[open] > summary { background:#fff !important; color:#000 !important; }
+.header-role .nav-menu nav { background:#fff !important; }
+.header-role .nav-menu nav a { color:#000 !important; }
+.header-role .btn-logout { background:transparent !important; border-color:#fff !important; }
+.header-mi-cuenta,.header-index { background:#fff !important; }
+.header-mi-cuenta a,.header-mi-cuenta summary,.header-mi-cuenta .marca span,.header-mi-cuenta .role-badge,.header-mi-cuenta .btn-logout { color:#000 !important; }
+.header-index a,.header-index summary,.header-index .marca span,.header-index .role-badge,.header-index .btn-logout { color:#000 !important; }
+.header-mi-cuenta .role-badge,.header-index .role-badge { border-color:#000 !important; }
+.header-mi-cuenta .btn-logout,.header-index .btn-logout { border-color:#a8321f !important; }
+
+/* ============================================================
+   Barra superior: botón de retroceso + menú, siempre arriba
+   ============================================================ */
+.header-acciones {
+  display: flex !important;
+  align-items: center !important;
+  gap: .5rem !important;
+  margin-left: auto !important;
+  flex-wrap: wrap;
+}
+.header-acciones .nav-menu { margin-left: 0 !important; }
+.header-acciones .btn-back { margin: 0 !important; }
+
+.btn-back {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: .35rem !important;
+  padding: .45rem .85rem !important;
+  border: 1px solid var(--choco-medio) !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  color: var(--choco-oscuro) !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  white-space: nowrap;
+}
+.btn-back, .btn-back * { color: var(--choco-oscuro) !important; }
+.btn-back:hover { background: var(--arena) !important; }
+.header-role .btn-back {
+  border-color: #4a2c1a !important;
+  background: #fff !important;
+  color: #4a2c1a !important;
+}
+.header-role .btn-back, .header-role .btn-back * { color: #4a2c1a !important; }
+.header-role .btn-back:hover { background: #f3e8dc !important; }
+
+.auth-topbar {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: .5rem;
+}
+.auth-topbar .btn-back { margin: 0 !important; }
+
+/* ============================================================
+   Configuración: botón con engranaje y opciones desplegables
+   ============================================================ */
+.profile-config {
+  display: block !important;
+}
+.profile-config:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+.profile-config > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .9rem 1rem;
+  border: 1px solid var(--arena-borde);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--choco-oscuro);
+  font-weight: 850;
+}
+.profile-config > summary::-webkit-details-marker { display: none; }
+.profile-config > summary::marker { content: ''; }
+.profile-config > summary small {
+  margin-left: auto;
+  font-weight: 500;
+  font-size: .85rem;
+  color: var(--gris);
+}
+.profile-config[open] > summary {
+  background: var(--choco);
+  border-color: var(--choco);
+  color: #fff;
+}
+.profile-config[open] > summary small { color: #f3e8dc; }
+.config-icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.config-opciones {
+  display: grid;
+  gap: .75rem;
+  margin-top: 1rem;
+}
+.config-opcion {
+  border: 1px solid var(--arena-borde);
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+.config-opcion > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .85rem 1rem;
+  background: var(--arena);
+  color: var(--choco-oscuro);
+  font-weight: 800;
+}
+.config-opcion > summary::-webkit-details-marker { display: none; }
+.config-opcion > summary::marker { content: ''; }
+.config-opcion > summary::after {
+  content: '▾';
+  margin-left: auto;
+  font-size: .9rem;
+  transition: transform .18s ease;
+}
+.config-opcion[open] > summary::after { transform: rotate(180deg); }
+.config-opcion[open] > summary { background: #f3e8dc; }
+.config-opcion-cuerpo {
+  padding: 1rem;
+  border-top: 1px solid var(--arena-borde);
+}
+.config-opcion-cuerpo .formulario {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  max-width: none;
+}
+
+/* Fondos chocolate/oscuros: siempre texto claro, nunca negro */
+.header-vecino, .header-profesional, .header-admin,
+.hero-panel, .final-cta, .orbit, .avatar, .nivel-4,
+.nav-menu[open] > summary, .role-tabs button[aria-selected='true'] {
+  color: #fff !important;
+}
+.header-vecino a, .header-profesional a, .header-admin a,
+.header-vecino summary, .header-profesional summary, .header-admin summary,
+.header-vecino .marca span, .header-profesional .marca span, .header-admin .marca span {
+  color: #fff !important;
+}
+/* El botón Menú cerrado va sobre blanco: debe tener texto oscuro */
+.header-role .nav-menu > summary {
+  background: #fff !important;
+  color: #000 !important;
+  border-color: #000 !important;
+}
+.header-role .nav-menu[open] > summary {
+  background: #fff !important;
+  color: #000 !important;
+  border-color: #000 !important;
+}
+/* Los botones principales dentro del menú conservan texto blanco */
+.nav-menu .menu-actions .primary,
+.nav-menu .menu-actions .primary * {
+  color: #fff !important;
+}
+
+/* El desplegable flota: no agranda el header ni empuja el contenido */
+.nav-menu[open] > nav {
+  position: absolute !important;
+  top: calc(100% + .5rem) !important;
+  right: 0 !important;
+  z-index: 1001 !important;
+}
+.header-acciones { position: relative; }
+
+/* Moderación de reseñas en el panel admin */
+.filtros-resenas { display: flex !important; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; }
+.filtros-resenas a {
+  padding: .35rem .8rem; border-radius: 999px; text-decoration: none;
+  background: var(--crema, #f7f1e8); color: var(--choco-oscuro, #2e1a0f) !important;
+  border: 1px solid var(--choco, #4a2c1a); font-weight: 700;
+}
+.filtros-resenas a.activo { background: var(--choco, #4a2c1a); color: #fff !important; }
+.resena-admin h2 { color: var(--amber, #a16207); letter-spacing: .08em; }
+.resena-admin .meta { color: #6b4c3b; font-size: .9rem; }
+.resena-imagen { max-width: 220px; height: auto; border-radius: .5rem; }
+
+/* Acciones de administración de usuarios */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.rol-form { display: inline-flex !important; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.rol-form select {
+  padding: .3rem .45rem; border-radius: .45rem;
+  border: 1px solid #4a2c1a; background: #fff; color: #2e1a0f;
+}
+.admin-actions { min-width: 220px; }
+.acciones-admin {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  gap: .35rem;
+  align-items: center;
+}
+.acciones-admin select { width: auto !important; flex: 1 1 110px; margin-top: 0 !important; }
+
+/* Botón accesible para alternar la visibilidad de contraseñas */
+.password-form-field { display:grid; gap:.35rem; }
+.password-form-field > label { display:block; }
+.password-field { position:relative; display:flex; align-items:center; width:100%; }
+.password-field > input {
+  flex:1 1 auto;
+  min-width:0;
+  width:100% !important;
+  margin-top:0 !important;
+  padding-right:3rem !important;
+}
+.password-field .password-toggle {
+  position:absolute;
+  top:50%;
+  right:.35rem;
+  display:grid !important;
+  place-items:center;
+  width:2.4rem;
+  min-height:2.4rem;
+  padding:0 !important;
+  transform:translateY(-50%);
+  border:0 !important;
+  border-radius:8px !important;
+  background:transparent !important;
+  color:var(--gris) !important;
+  cursor:pointer;
+}
+.password-field .password-toggle:hover { background:var(--arena) !important; color:var(--choco-oscuro) !important; }
+.password-field .password-toggle:focus-visible { outline:3px solid var(--choco-medio); outline-offset:2px; }
+.password-toggle-icon { width:1.35rem; height:1.35rem; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.password-toggle-icon [hidden] { display:none !important; }
