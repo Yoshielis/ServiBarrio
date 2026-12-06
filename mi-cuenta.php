@@ -116,12 +116,9 @@ $historial = $st->fetchAll();
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="cabecera">
-  <a class="marca" href="index.php">ServiBarrio</a>
-  <nav class="nav-publica"><a href="logout.php">Salir</a></nav>
-</header>
+<?php require __DIR__ . '/partials/cabecera.php'; ?>
 
-<main class="cuenta">
+<main class="cuenta" id="contenido">
 
   <section class="perfil-cabecera">
     <div class="avatar" aria-hidden="true">
@@ -281,5 +278,7 @@ $historial = $st->fetchAll();
 
   </div>
 </main>
+
+<?php require __DIR__ . '/partials/pie.php'; ?>
 </body>
 </html>

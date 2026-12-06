@@ -94,26 +94,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Iniciar sesión · ServiBarrio</title>
+  <meta name="theme-color" content="#e9a63c">
+  <link rel="icon" href="img/logo.webp">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="auth">
 <main class="caja-auth">
+  <a class="marca-auth" href="index.php">
+    <img src="img/logo.webp" alt="" width="68" height="68">
+    <span class="nombre-marca">ServiBarrio</span>
+    <span class="lema">Servicios de confianza en tu comunidad</span>
+  </a>
+
   <h1>Iniciar sesión</h1>
-  <?php if ($error): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
+
+  <?php if ($error): ?>
+    <p class="alerta error" role="alert"><?= htmlspecialchars($error) ?></p>
+  <?php endif; ?>
+
   <form method="post" novalidate>
     <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
     <input type="hidden" name="volver" value="<?= htmlspecialchars($volver) ?>">
-    <label>Correo
-      <input type="email" name="email" value="<?= htmlspecialchars($email) ?>"
-             maxlength="150" autocomplete="username" required>
+    <label for="email">Correo electrónico
+      <input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>"
+             maxlength="150" autocomplete="username" placeholder="tucorreo@ejemplo.com" required>
     </label>
-    <label>Contraseña
-      <input type="password" name="password" maxlength="72" autocomplete="current-password" required>
+    <label for="password">Contraseña
+      <input type="password" id="password" name="password" maxlength="72"
+             autocomplete="current-password" required>
     </label>
-    <button class="btn">Entrar</button>
+    <button class="btn bloque">Entrar</button>
   </form>
+
   <p>¿No tienes cuenta? <a href="registro.php">Regístrate</a></p>
-  <p class="demo">Cuentas demo: vecina@demo.pa · tecnico@demo.pa · admin@demo.pa (Demo1234)</p>
+  <p class="alerta aviso" style="margin-top:1.25rem">
+    <strong>Cuentas de prueba:</strong> vecina@demo.pa · tecnico@demo.pa · admin@demo.pa
+    (contraseña <code>Demo1234</code>)
+  </p>
+  <p class="texto-suave" style="margin:0"><a href="index.php">Volver al inicio</a></p>
 </main>
 </body>
 </html>

@@ -88,63 +88,103 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crear cuenta · ServiBarrio</title>
+  <meta name="theme-color" content="#e9a63c">
+  <link rel="icon" href="img/logo.webp">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="auth">
 <main class="caja-auth">
+  <a class="marca-auth" href="index.php">
+    <img src="img/logo.webp" alt="" width="68" height="68">
+    <span class="nombre-marca">ServiBarrio</span>
+    <span class="lema">Crea tu cuenta para pedir o dar servicios</span>
+  </a>
+
   <h1>Crear cuenta</h1>
+
+  <?php if ($errores): ?>
+    <p class="alerta error" role="alert">Revisa los campos marcados para continuar.</p>
+  <?php endif; ?>
+
   <form method="post" novalidate>
     <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
 
-    <label>Nombre completo
-      <input name="nombre" value="<?= htmlspecialchars($datos['nombre']) ?>" required>
-      <?php if (isset($errores['nombre'])): ?><em class="error"><?= $errores['nombre'] ?></em><?php endif; ?>
+    <label for="nombre">Nombre completo
+      <input id="nombre" name="nombre" value="<?= htmlspecialchars($datos['nombre']) ?>"
+             autocomplete="name" minlength="3" maxlength="120" required
+             <?= isset($errores['nombre']) ? 'aria-invalid="true" aria-describedby="error-nombre"' : '' ?>>
+      <?php if (isset($errores['nombre'])): ?>
+        <em class="error" id="error-nombre"><?= htmlspecialchars($errores['nombre']) ?></em>
+      <?php endif; ?>
     </label>
 
-    <label>Correo electrónico
-      <input type="email" name="email" value="<?= htmlspecialchars($datos['email']) ?>"
-             maxlength="150" autocomplete="email" required>
+    <label for="email">Correo electrónico
+      <input type="email" id="email" name="email" value="<?= htmlspecialchars($datos['email']) ?>"
+             maxlength="150" autocomplete="email" required
+             <?= isset($errores['email']) ? 'aria-invalid="true" aria-describedby="error-email"' : '' ?>>
       <small class="nota">Aceptamos <?= htmlspecialchars(Validador::listaDominios()) ?>.</small>
-      <?php if (isset($errores['email'])): ?><em class="error"><?= $errores['email'] ?></em><?php endif; ?>
+      <?php if (isset($errores['email'])): ?>
+        <em class="error" id="error-email"><?= htmlspecialchars($errores['email']) ?></em>
+      <?php endif; ?>
     </label>
 
-    <label>Teléfono
-      <input name="telefono" type="tel" value="<?= htmlspecialchars($datos['telefono']) ?>"
-             maxlength="25" placeholder="6123-4567" required>
-      <?php if (isset($errores['telefono'])): ?><em class="error"><?= $errores['telefono'] ?></em><?php endif; ?>
+    <label for="telefono">Teléfono
+      <input id="telefono" name="telefono" type="tel" value="<?= htmlspecialchars($datos['telefono']) ?>"
+             maxlength="25" placeholder="6123-4567" autocomplete="tel" required
+             <?= isset($errores['telefono']) ? 'aria-invalid="true" aria-describedby="error-telefono"' : '' ?>>
+      <?php if (isset($errores['telefono'])): ?>
+        <em class="error" id="error-telefono"><?= htmlspecialchars($errores['telefono']) ?></em>
+      <?php endif; ?>
     </label>
 
     <fieldset>
       <legend>Quiero registrarme como</legend>
       <label><input type="radio" name="rol" value="vecino" <?= $datos['rol']==='vecino'?'checked':'' ?>> Vecino</label>
       <label><input type="radio" name="rol" value="profesional" <?= $datos['rol']==='profesional'?'checked':'' ?>> Profesional</label>
+      <?php if (isset($errores['rol'])): ?><em class="error"><?= htmlspecialchars($errores['rol']) ?></em><?php endif; ?>
     </fieldset>
 
-    <label>Contraseña
-      <input type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required>
-      <?php if (isset($errores['password'])): ?><em class="error"><?= $errores['password'] ?></em><?php endif; ?>
+    <label for="password">Contraseña
+      <input type="password" id="password" name="password" minlength="8" maxlength="72"
+             autocomplete="new-password" required
+             <?= isset($errores['password']) ? 'aria-invalid="true" aria-describedby="error-password"' : '' ?>>
+      <small class="nota">Mínimo 8 caracteres.</small>
+      <?php if (isset($errores['password'])): ?>
+        <em class="error" id="error-password"><?= htmlspecialchars($errores['password']) ?></em>
+      <?php endif; ?>
     </label>
 
-    <label>Repetir contraseña
-      <input type="password" name="password2" minlength="8" maxlength="72" autocomplete="new-password" required>
-      <?php if (isset($errores['password2'])): ?><em class="error"><?= $errores['password2'] ?></em><?php endif; ?>
+    <label for="password2">Repetir contraseña
+      <input type="password" id="password2" name="password2" minlength="8" maxlength="72"
+             autocomplete="new-password" required
+             <?= isset($errores['password2']) ? 'aria-invalid="true" aria-describedby="error-password2"' : '' ?>>
+      <?php if (isset($errores['password2'])): ?>
+        <em class="error" id="error-password2"><?= htmlspecialchars($errores['password2']) ?></em>
+      <?php endif; ?>
     </label>
 
     <label class="check">
       <input type="checkbox" name="mayor_de_edad" <?= isset($_POST['mayor_de_edad'])?'checked':'' ?>>
-      Confirmo que soy mayor de edad
-      <?php if (isset($errores['mayor_de_edad'])): ?><em class="error"><?= $errores['mayor_de_edad'] ?></em><?php endif; ?>
+      <span>Confirmo que soy mayor de edad</span>
     </label>
+    <?php if (isset($errores['mayor_de_edad'])): ?>
+      <em class="error"><?= htmlspecialchars($errores['mayor_de_edad']) ?></em>
+    <?php endif; ?>
 
     <label class="check">
       <input type="checkbox" name="terminos" <?= isset($_POST['terminos'])?'checked':'' ?>>
-      Acepto los <a href="terminos.php" target="_blank">términos</a> y la <a href="privacidad.php" target="_blank">política de privacidad</a>
-      <?php if (isset($errores['terminos'])): ?><em class="error"><?= $errores['terminos'] ?></em><?php endif; ?>
+      <span>Acepto los <a href="terminos.php" target="_blank" rel="noopener">términos</a>
+        y la <a href="privacidad.php" target="_blank" rel="noopener">política de privacidad</a></span>
     </label>
+    <?php if (isset($errores['terminos'])): ?>
+      <em class="error"><?= htmlspecialchars($errores['terminos']) ?></em>
+    <?php endif; ?>
 
-    <button class="btn">Crear cuenta</button>
+    <button class="btn bloque">Crear cuenta</button>
   </form>
+
   <p>¿Ya tienes cuenta? <a href="login.php">Inicia sesión</a></p>
+  <p class="texto-suave" style="margin:0"><a href="index.php">Volver al inicio</a></p>
 </main>
 </body>
 </html>

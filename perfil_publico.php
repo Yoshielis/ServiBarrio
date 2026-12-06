@@ -70,122 +70,140 @@ function e(?string $s): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($p['nombre']) ?> · ServiBarrio</title>
+  <meta name="description" content="<?= e(mb_strimwidth((string) $p['descripcion'], 0, 150, '…')) ?>">
+  <meta name="theme-color" content="#e9a63c">
+  <link rel="icon" href="img/logo.webp">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<header>
-  <a class="marca" href="index.php">ServiBarrio</a>
-  <nav>
-    <?php if ($u): ?>
-      <?php if ($u['rol'] === 'vecino'): ?>
-        <a href="mis-solicitudes.php">Mis solicitudes</a>
-      <?php elseif ($u['rol'] === 'profesional'): ?>
-        <a href="bandeja_solicitudes.php">Mis solicitudes</a>
-      <?php else: ?>
-        <a href="admin/index.php">Panel</a>
-      <?php endif; ?>
-      <a href="mi-cuenta.php">Mi cuenta</a>
-      <a href="logout.php">Salir</a>
-    <?php else: ?>
-      <a href="login.php">Iniciar sesión</a>
-      <a class="btn pequeno" href="registro.php">Crear cuenta</a>
-    <?php endif; ?>
-  </nav>
-</header>
+<?php require __DIR__ . '/partials/cabecera.php'; ?>
 
-<main>
-  <p class="migas"><a href="index.php">Inicio</a> › <?= e($p['categoria']) ?> › <?= e($p['nombre']) ?></p>
+<main id="contenido">
+  <p class="migas">
+    <a href="index.php">Inicio</a> › <a href="index.php?categoria=<?= (int) $p['categoria_id'] ?>"><?= e($p['categoria']) ?></a>
+    › <span aria-current="page"><?= e($p['nombre']) ?></span>
+  </p>
 
-  <section class="hero">
-    <span class="nivel nivel-<?= $nivel ?>"><?= e($niveles[$nivel] ?? 'Sin verificar') ?></span>
-    <h1 style="margin-top:.6rem"><?= e($p['nombre']) ?></h1>
-    <div class="meta" style="color:var(--gris);display:flex;flex-wrap:wrap;gap:.35rem .9rem;margin-bottom:1rem">
-      <span><?= e($p['categoria']) ?></span>
-      <span><?= e($p['zona']) ?></span>
-      <span><?= (int) $p['anios_experiencia'] ?> años de experiencia</span>
-      <span><?= $promedio ? e((string) $promedio) . ' ★ (' . count($resenas) . ')' : 'Sin reseñas' ?></span>
+  <section class="perfil-cabecera">
+    <div class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($p['nombre'], 0, 1))) ?></div>
+    <div class="perfil-datos">
+      <span class="nivel nivel-<?= $nivel ?>"><?= e($niveles[$nivel] ?? 'Sin verificar') ?></span>
+      <h1><?= e($p['nombre']) ?></h1>
+      <p class="perfil-meta">
+        <?= e($p['categoria']) ?> · <?= e($p['zona']) ?> · <?= (int) $p['anios_experiencia'] ?> años de experiencia
+      </p>
+      <p class="perfil-meta" style="margin:0">
+        <?php if ($promedio): ?>
+          <span class="estrellas" aria-hidden="true"><?= str_repeat('★', (int) round((float) $promedio)) ?></span>
+          <span class="oculto">Calificación <?= e((string) $promedio) ?> de 5.</span>
+          <strong><?= e((string) $promedio) ?></strong> · <?= count($resenas) ?> <?= count($resenas) === 1 ? 'reseña' : 'reseñas' ?>
+        <?php else: ?>
+          Todavía sin reseñas
+        <?php endif; ?>
+      </p>
     </div>
-    <p><?= nl2br(e($p['descripcion'])) ?></p>
+    <div class="acciones" style="margin-inline-start:auto">
+      <?php if ($u && (int) $u['id'] === (int) $p['usuario_id']): ?>
+        <a class="btn secundario" href="perfil_publicar.php">Editar mi perfil</a>
+      <?php elseif ($u && $u['rol'] === 'vecino'): ?>
+        <a class="btn" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar servicio</a>
+      <?php else: ?>
+        <a class="btn" href="login.php?volver=<?= urlencode('perfil_publico.php?id=' . $id) ?>">
+          Inicia sesión para solicitar
+        </a>
+      <?php endif; ?>
+    </div>
+  </section>
 
-    <?php if ($u && (int) $u['id'] === (int) $p['usuario_id']): ?>
-      <a class="btn secundario" href="perfil_publicar.php">Editar mi perfil</a>
-    <?php elseif ($u && $u['rol'] === 'vecino'): ?>
-      <a class="btn" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar servicio</a>
+  <section class="tarjeta" style="margin-bottom:1.5rem">
+    <h2 style="margin:0 0 .5rem;font-size:1.15rem">Sobre el servicio</h2>
+    <p style="margin:0"><?= nl2br(e($p['descripcion'])) ?></p>
+  </section>
+
+  <section aria-labelledby="titulo-portafolio">
+    <div class="cabecera-seccion">
+      <h2 id="titulo-portafolio">Portafolio</h2>
+      <?php if ($portafolio): ?><span class="texto-suave"><?= count($portafolio) ?> trabajos</span><?php endif; ?>
+    </div>
+    <?php if (!$portafolio): ?>
+      <div class="vacio">Este profesional todavía no agregó trabajos al portafolio.</div>
     <?php else: ?>
-      <a class="btn" href="login.php?volver=<?= urlencode('perfil_publico.php?id=' . $id) ?>">
-        Inicia sesión para solicitar
-      </a>
+      <ul class="lista-perfiles portafolio-grid">
+        <?php foreach ($portafolio as $item): ?>
+          <li class="tarjeta">
+            <?php if (!empty($item['imagen'])): ?>
+              <img src="<?= e(Imagen::url($item['imagen'])) ?>"
+                   alt="<?= e($item['texto_alt'] ?? $item['titulo']) ?>" loading="lazy">
+            <?php endif; ?>
+            <h3><?= e($item['titulo']) ?></h3>
+            <p class="resumen"><?= e($item['descripcion'] ?? '') ?></p>
+          </li>
+        <?php endforeach; ?>
+      </ul>
     <?php endif; ?>
   </section>
 
-  <h2>Portafolio</h2>
-  <?php if (!$portafolio): ?>
-    <div class="vacio">Este profesional todavía no agregó trabajos al portafolio.</div>
-  <?php else: ?>
-    <ul class="lista-perfiles portafolio-grid">
-      <?php foreach ($portafolio as $item): ?>
-        <li class="tarjeta">
-          <?php if (!empty($item['imagen'])): ?>
-            <img src="<?= e(Imagen::url($item['imagen'])) ?>"
-                 alt="<?= e($item['texto_alt'] ?? $item['titulo']) ?>" loading="lazy">
-          <?php endif; ?>
-          <h3><?= e($item['titulo']) ?></h3>
-          <p class="resumen"><?= e($item['descripcion'] ?? '') ?></p>
-        </li>
-      <?php endforeach; ?>
-    </ul>
-  <?php endif; ?>
+  <section aria-labelledby="titulo-servicios">
+    <div class="cabecera-seccion">
+      <h2 id="titulo-servicios">Servicios</h2>
+      <?php if ($servicios): ?><span class="texto-suave"><?= count($servicios) ?> disponibles</span><?php endif; ?>
+    </div>
+    <?php if (!$servicios): ?>
+      <div class="vacio">Este profesional todavía no publicó servicios.</div>
+    <?php else: ?>
+      <ul class="lista-perfiles">
+        <?php foreach ($servicios as $s): ?>
+          <li class="tarjeta">
+            <h3><?= e($s['titulo']) ?></h3>
+            <p class="resumen"><?= e($s['descripcion']) ?></p>
+            <div class="pie">
+              <strong style="color:var(--tinta);font-size:1.1rem;font-variant-numeric:tabular-nums">
+                $<?= number_format((float) $s['precio'], 2) ?>
+              </strong>
+              <?php if ($u && $u['rol'] === 'vecino'): ?>
+                <a class="btn pequeno" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar</a>
+              <?php endif; ?>
+            </div>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    <?php endif; ?>
+  </section>
 
-  <h2>Servicios</h2>
-  <?php if (!$servicios): ?>
-    <div class="vacio">Este profesional todavía no publicó servicios.</div>
-  <?php else: ?>
-    <ul class="lista-perfiles">
-      <?php foreach ($servicios as $s): ?>
-        <li class="tarjeta">
-          <h3><?= e($s['titulo']) ?></h3>
-          <p class="resumen"><?= e($s['descripcion']) ?></p>
-          <div class="pie">
-            <strong style="color:var(--verde-oscuro);font-size:1.05rem">
-              $<?= number_format((float) $s['precio'], 2) ?>
-            </strong>
-            <?php if ($u && $u['rol'] === 'vecino'): ?>
-              <a class="btn pequeno" href="solicitud-crear.php?profesional=<?= $id ?>">Solicitar</a>
+  <section aria-labelledby="titulo-resenas">
+    <div class="cabecera-seccion">
+      <h2 id="titulo-resenas">Reseñas publicadas</h2>
+      <?php if ($promedio): ?>
+        <span class="texto-suave"><?= e((string) $promedio) ?> de 5 · <?= count($resenas) ?> en total</span>
+      <?php endif; ?>
+    </div>
+    <?php if (!$resenas): ?>
+      <div class="vacio">Todavía no tiene reseñas publicadas.</div>
+    <?php else: ?>
+      <ul class="lista-perfiles">
+        <?php foreach ($resenas as $r): ?>
+          <li class="tarjeta resena">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;align-items:center">
+              <strong><?= e($r['autor']) ?></strong>
+              <span class="estrellas" aria-label="<?= (int) $r['calificacion'] ?> de 5 estrellas">
+                <?= str_repeat('★', (int) $r['calificacion']) ?><?= str_repeat('☆', 5 - (int) $r['calificacion']) ?>
+              </span>
+            </div>
+            <p class="resumen" style="-webkit-line-clamp:initial;line-clamp:initial"><?= nl2br(e($r['comentario'])) ?></p>
+            <?php if (!empty($r['imagen'])): ?>
+              <img src="<?= e(Imagen::url($r['imagen'])) ?>"
+                   alt="<?= e($r['texto_alt'] ?? 'Imagen de la reseña') ?>" loading="lazy">
             <?php endif; ?>
-          </div>
-        </li>
-      <?php endforeach; ?>
-    </ul>
-  <?php endif; ?>
-
-  <h2 style="margin-top:2rem">Reseñas publicadas</h2>
-  <?php if (!$resenas): ?>
-    <div class="vacio">Todavía no tiene reseñas publicadas.</div>
-  <?php else: ?>
-    <ul class="lista-perfiles">
-      <?php foreach ($resenas as $r): ?>
-        <li class="tarjeta">
-          <div class="pie" style="border-top:0;padding-top:0;margin-bottom:.5rem">
-            <strong><?= e($r['autor']) ?></strong>
-            <span><?= str_repeat('★', (int) $r['calificacion']) ?><?= str_repeat('☆', 5 - (int) $r['calificacion']) ?></span>
-          </div>
-          <p class="resumen"><?= nl2br(e($r['comentario'])) ?></p>
-          <?php if (!empty($r['imagen'])): ?>
-            <img src="<?= e(Imagen::url($r['imagen'])) ?>"
-                 alt="<?= e($r['texto_alt'] ?? 'Imagen de la reseña') ?>" loading="lazy">
-          <?php endif; ?>
-          <div class="pie"><span><?= e(date('d/m/Y', strtotime($r['creado_en']))) ?></span></div>
-        </li>
-      <?php endforeach; ?>
-    </ul>
-  <?php endif; ?>
+            <div class="pie"><span><?= e(date('d/m/Y', strtotime($r['creado_en']))) ?></span></div>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    <?php endif; ?>
+  </section>
 </main>
 
-<footer>
-  <a href="terminos.php">Términos</a> · <a href="privacidad.php">Privacidad</a>
-  <p style="margin:.5rem 0 0">ServiBarrio · UTP Ingeniería Web</p>
-</footer>
+<?php require __DIR__ . '/partials/pie.php'; ?>
 
 </body>
 </html>

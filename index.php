@@ -69,8 +69,8 @@ $niveles = [
 ];
 
 $u = Auth::usuario();
+$hayFiltros = $q !== '' || $cat > 0 || $nivel !== '';
 
-/** Escapa texto para HTML. */
 function e(?string $s): string
 {
     return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
@@ -83,13 +83,17 @@ function e(?string $s): string
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ServiBarrio · Servicios de confianza en tu comunidad</title>
   <meta name="description" content="Directorio de servicios de barrio en Panamá. Encuentra electricistas, plomeros, clases y más, con niveles de verificación claros.">
+  <meta name="theme-color" content="#e9a63c">
+  <link rel="icon" href="img/logo.webp">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="home">
 
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
 <header>
   <a class="marca" href="index.php">ServiBarrio</a>
-  <nav>
+  <nav aria-label="Principal">
     <?php if ($u): ?>
       <?php if ($u['rol'] === 'vecino'): ?>
         <a href="mis-solicitudes.php">Mis solicitudes</a>
@@ -107,10 +111,25 @@ function e(?string $s): string
   </nav>
 </header>
 
-<main>
-  <section class="hero">
-    <h1>Encuentra a alguien de confianza en tu barrio</h1>
-    <p>Electricistas, plomeros, clases y más. Cada perfil muestra qué tanto hemos comprobado.</p>
+<main id="contenido">
+  <section class="hero destacado">
+    <div>
+      <span class="etiqueta-hero">Directorio del barrio</span>
+      <h1>Encuentra a alguien de confianza en tu barrio</h1>
+      <p class="entradilla">
+        Electricistas, plomeros, clases y más. Cada perfil muestra qué tanto hemos
+        comprobado, para que sepas a quién abres la puerta.
+      </p>
+      <div class="hero-acciones">
+        <a class="btn" href="#resultados">Buscar un profesional</a>
+        <?php if (!$u): ?>
+          <a class="btn secundario" href="registro.php">Ofrecer mis servicios</a>
+        <?php endif; ?>
+      </div>
+    </div>
+    <div class="hero-marca">
+      <img src="img/logo.webp" alt="" width="300" height="300">
+    </div>
   </section>
 
   <form class="busqueda" method="get" action="index.php" role="search">
@@ -142,9 +161,17 @@ function e(?string $s): string
     <button class="btn" type="submit">Buscar</button>
   </form>
 
-  <section class="resultados">
-    <p class="meta" style="color:var(--gris);font-size:.9rem;margin-bottom:.75rem">
+  <section id="resultados" aria-labelledby="titulo-resultados">
+    <div class="cabecera-seccion">
+      <h2 id="titulo-resultados">Profesionales disponibles</h2>
+      <?php if ($hayFiltros): ?>
+        <a class="texto-suave" href="index.php">Limpiar filtros</a>
+      <?php endif; ?>
+    </div>
+
+    <p class="resultado-conteo" role="status">
       <?= count($perfiles) ?> <?= count($perfiles) === 1 ? 'profesional encontrado' : 'profesionales encontrados' ?>
+      <?php if ($q !== ''): ?> para «<?= e($q) ?>»<?php endif; ?>
     </p>
 
     <?php if (!$perfiles): ?>
@@ -200,7 +227,7 @@ function e(?string $s): string
                 <?php endif; ?>
                 · <?= (int) $p['anios_experiencia'] ?> años
               </span>
-              <a href="<?= e($url) ?>">Ver perfil</a>
+              <a href="<?= e($url) ?>">Ver perfil<span class="oculto"> de <?= e($p['nombre']) ?></span></a>
             </div>
           </li>
 
@@ -210,10 +237,7 @@ function e(?string $s): string
   </section>
 </main>
 
-<footer>
-  <a href="terminos.php">Términos</a> · <a href="privacidad.php">Privacidad</a>
-  <p style="margin:.5rem 0 0">ServiBarrio · UTP Ingeniería Web</p>
-</footer>
+<?php require __DIR__ . '/partials/pie.php'; ?>
 
 </body>
 </html>
