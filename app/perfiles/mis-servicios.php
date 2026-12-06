@@ -39,6 +39,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare('UPDATE servicios SET activo = 1 WHERE id = ? AND profesional_id = ?')
             ->execute([$sid, $profId]);
     }
+
+    if ($accion === 'editar') {
+        $sid = (int) ($_POST['id'] ?? 0);
+        $titulo = trim($_POST['titulo'] ?? '');
+        $desc = trim($_POST['descripcion'] ?? '');
+        $precio = $_POST['precio'] ?? '';
+        if (mb_strlen($titulo) >= 5 && is_numeric($precio) && (float) $precio >= 0) {
+            $pdo->prepare('UPDATE servicios SET titulo = ?, descripcion = ?, precio = ? WHERE id = ? AND profesional_id = ?')
+                ->execute([$titulo, $desc, (float) $precio, $sid, $profId]);
+        } else {
+            $errores['general'] = 'Datos no válidos. Título mínimo 5 y precio >= 0.';
+        }
+    }
+
+    if ($accion === 'eliminar') {
+        $sid = (int) ($_POST['id'] ?? 0);
+        $pdo->prepare('DELETE FROM servicios WHERE id = ? AND profesional_id = ?')->execute([$sid, $profId]);
+    }
 }
 
 $st = $pdo->prepare('SELECT * FROM servicios WHERE profesional_id = ? ORDER BY activo DESC, id DESC');
@@ -67,13 +85,14 @@ $servicios = $st->fetchAll();
         <td><?= htmlspecialchars($s['titulo']) ?></td>
         <td>$<?= number_format((float) $s['precio'], 2) ?></td>
         <td><?= $s['activo'] ? 'Activo' : 'Desactivado' ?></td>
-        <td>
+        <td class="admin-actions">
           <form method="post" class="inline">
             <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
             <input type="hidden" name="id" value="<?= (int) $s['id'] ?>">
             <button class="btn mini" name="accion" value="<?= $s['activo'] ? 'desactivar' : 'reactivar' ?>">
               <?= $s['activo'] ? 'Desactivar' : 'Reactivar' ?>
             </button>
+            <button class="btn mini peligro" name="accion" value="eliminar" onclick="return confirm('¿Eliminar servicio?');">Eliminar</button>
           </form>
         </td>
       </tr>
@@ -91,6 +110,22 @@ $servicios = $st->fetchAll();
       <label>Precio (USD) <input name="precio" inputmode="decimal" value="0.00" required></label>
       <button class="btn">Agregar</button>
     </form>
+  </section>
+
+  <section>
+    <h2>Editar servicio</h2>
+    <p class="nota">Completa título, descripción, precio e ID implícito de la fila. `POST accion=editar`. Para borrado definitivo usa `accion=eliminar`.</p>
+    <?php foreach ($servicios as $s): ?>
+      <form method="post" class="tarjeta formulario">
+        <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+        <input type="hidden" name="accion" value="editar">
+        <input type="hidden" name="id" value="<?= (int) $s['id'] ?>">
+        <label>Título <input name="titulo" required minlength="5" value="<?= htmlspecialchars($s['titulo']) ?>"></label>
+        <label>Descripción <textarea name="descripcion" rows="2"><?= htmlspecialchars($s['descripcion'] ?? '') ?></textarea></label>
+        <label>Precio USD <input name="precio" inputmode="decimal" required value="<?= number_format((float) $s['precio'],2,'.','') ?>"></label>
+        <button class="btn">Guardar edición</button>
+      </form>
+    <?php endforeach; ?>
   </section>
 </main>
 </body>

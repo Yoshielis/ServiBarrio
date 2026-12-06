@@ -7,8 +7,9 @@ $error = '';
 $volver = $_GET['volver'] ?? $_POST['volver'] ?? u('index.php');
 $volver = str_replace(["\r", "\n", "\0"], '', (string) $volver);
 if ($volver === ''
-    || str_starts_with($volver, '//')
     || str_starts_with($volver, '\\')
+    || str_contains($volver, '\\')
+    || str_contains($volver, '//')
     || preg_match('#^[a-z][a-z0-9+.-]*:#i', $volver)) {
     $volver = u('index.php');
 }
@@ -32,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'id' => (int) $u['id'], 'nombre' => $u['nombre'],
             'email' => $u['email'], 'rol' => $u['rol'],
         ];
+        unset($_SESSION['_sb_verificado']);
         Contacto::auditar((int) $u['id'], 'inicio_sesion');
         header('Location: ' . ($volver !== '' ? $volver : u('index.php')));
         exit;
@@ -47,6 +49,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body class="auth">
+<div class="auth-topbar"><?php require __DIR__ . '/../../resources/partials/back.php'; ?></div>
+<a class="auth-brand sb-brand" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a>
+
+
 <main class="caja-auth">
   <h1>Iniciar sesión</h1>
   <?php if ($error): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>

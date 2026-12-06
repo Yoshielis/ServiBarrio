@@ -25,16 +25,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'El reclamo no existe o ya fue cerrado.';
     } elseif ($resolucion === '') {
         $error = 'Escribe la resolución antes de guardar.';
+    } elseif (!in_array($decision, ['reembolsar', 'liberar', 'revision'], true)) {
+        $error = 'Decisión no válida.';
     } else {
         try {
             $pdo->beginTransaction();
 
             if ($decision === 'reembolsar') {
-                Pago::reembolsar((int) $r['orden_id'], 'Reclamo #' . $rid . ': ' . $resolucion);
+                if (!Pago::reembolsar((int) $r['orden_id'], 'Reclamo #' . $rid . ': ' . $resolucion)) {
+                    throw new RuntimeException('La orden no está retenida ni liberada; no se puede reembolsar.');
+                }
+                $pdo->prepare('UPDATE solicitudes SET estado = ? WHERE id = (SELECT solicitud_id FROM ordenes_pago WHERE id = ?)')
+                    ->execute(['cancelada', (int) $r['orden_id']]);
                 $pdo->prepare('UPDATE reclamos SET estado = ?, resolucion = ? WHERE id = ?')
                     ->execute(['resuelto', $resolucion, $rid]);
             } elseif ($decision === 'liberar') {
-                Pago::liberar((int) $r['orden_id'], (int) $u['id']);
+                if (!Pago::liberar((int) $r['orden_id'], (int) $u['id'])) {
+                    throw new RuntimeException('La orden no está retenida; no se puede liberar el pago.');
+                }
                 $pdo->prepare('UPDATE reclamos SET estado = ?, resolucion = ? WHERE id = ?')
                     ->execute(['rechazado', $resolucion, $rid]);
             } else {

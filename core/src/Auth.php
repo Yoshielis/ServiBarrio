@@ -49,11 +49,38 @@ final class Auth
 
     public static function exigirSesion(): void
     {
-        if (!self::usuario()) {
-            $volver = $_SERVER['REQUEST_URI'] ?? self::baseUrl() . '/index.php';
-            header('Location: ' . self::baseUrl() . '/app/auth/login.php?volver=' . urlencode($volver));
-            exit;
+        $u = self::usuario();
+        if (!$u) {
+            self::redirigirLogin();
         }
+
+        // Refresca estado y rol como máximo una vez por minuto: si el admin
+        // desactiva la cuenta o cambia el rol, la sesión abierta no conserva
+        // permisos viejos durante mucho tiempo.
+        $ahora = time();
+        if (empty($_SESSION['_sb_verificado']) || $ahora - (int) $_SESSION['_sb_verificado'] > 60) {
+            $st = Database::get()->prepare('SELECT nombre, email, rol, activo FROM usuarios WHERE id = ?');
+            $st->execute([(int) $u['id']]);
+            $f = $st->fetch();
+            if (!$f || !(int) $f['activo']) {
+                unset($_SESSION['usuario'], $_SESSION['_sb_verificado']);
+                self::redirigirLogin();
+            }
+            $_SESSION['usuario'] = [
+                'id'     => (int) $u['id'],
+                'nombre' => $f['nombre'],
+                'email'  => $f['email'],
+                'rol'    => $f['rol'],
+            ];
+            $_SESSION['_sb_verificado'] = $ahora;
+        }
+    }
+
+    private static function redirigirLogin(): never
+    {
+        $volver = $_SERVER['REQUEST_URI'] ?? 'index.php';
+        header('Location: ' . self::baseUrl() . '/app/auth/login.php?volver=' . urlencode($volver));
+        exit;
     }
 
     public static function exigirRol(string ...$roles): void

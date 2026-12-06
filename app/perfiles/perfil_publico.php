@@ -69,24 +69,24 @@ $u       = Auth::usuario();
 </head>
 <body>
 
+
+
 <header>
-  <a class="marca" href="<?= u('index.php') ?>">ServiBarrio</a>
-  <nav>
-    <?php if ($u): ?>
-      <?php if ($u['rol'] === 'vecino'): ?>
-        <a href="<?= u('app/solicitudes/mis-solicitudes.php') ?>">Mis solicitudes</a>
-      <?php elseif ($u['rol'] === 'profesional'): ?>
-        <a href="<?= u('app/solicitudes/bandeja_solicitudes.php') ?>">Mis solicitudes</a>
-      <?php else: ?>
-        <a href="<?= u('app/admin/index.php') ?>">Panel</a>
-      <?php endif; ?>
-      <a href="<?= u('app/perfiles/mi-cuenta.php') ?>">Mi cuenta</a>
-      <a href="<?= u('app/auth/logout.php') ?>">Salir</a>
-    <?php else: ?>
-      <a href="<?= u('app/auth/login.php') ?>">Iniciar sesión</a>
-      <a class="btn pequeno" href="<?= u('app/auth/registro.php') ?>">Crear cuenta</a>
-    <?php endif; ?>
-  </nav>
+  <a class="marca" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a>
+  <div class="header-acciones">
+    <?php require __DIR__ . '/../../resources/partials/back.php'; ?>
+  <details class="nav-menu">
+    <summary aria-label="Abrir menú"><span class="menu-icon" aria-hidden="true"></span><span>Menú</span></summary>
+    <nav aria-label="Navegación">
+      <?php if ($u): ?>
+        <?php if ($u['rol'] === 'vecino'): ?><a href="<?= u('app/solicitudes/mis-solicitudes.php') ?>">Mis solicitudes</a><a href="<?= u('app/reclamos/mis-reclamos.php') ?>">Mis reclamos</a><?php endif; ?>
+        <?php if ($u['rol'] === 'profesional'): ?><a href="<?= u('app/solicitudes/bandeja_solicitudes.php') ?>">Solicitudes</a><a href="<?= u('app/perfiles/mis-servicios.php') ?>">Mis servicios</a><a href="<?= u('app/perfiles/portafolio.php') ?>">Portafolio</a><?php endif; ?>
+        <?php if ($u['rol'] === 'admin'): ?><a href="<?= u('app/admin/index.php') ?>">Panel admin</a><?php endif; ?>
+        <a href="<?= u('app/perfiles/mi-cuenta.php') ?>">Mi cuenta</a><a class="btn-logout" href="<?= u('app/auth/logout.php') ?>">Cerrar sesión</a>
+      <?php else: ?><a href="<?= u('app/auth/login.php') ?>">Iniciar sesión</a><a class="btn pequeno" href="<?= u('app/auth/registro.php') ?>">Crear cuenta</a><?php endif; ?>
+    </nav>
+  </details>
+  </div>
 </header>
 
 <main>
@@ -105,8 +105,10 @@ $u       = Auth::usuario();
 
     <?php if ($u && (int) $u['id'] === (int) $p['usuario_id']): ?>
       <a class="btn secundario" href="<?= u('app/perfiles/mis-servicios.php') ?>">Editar mi perfil</a>
-    <?php elseif ($u && $u['rol'] === 'vecino'): ?>
+    <?php elseif ($u && $u['rol'] === 'vecino' && (int) $p['acepta_solicitudes'] === 1): ?>
       <a class="btn" href="<?= u('app/solicitudes/solicitud-crear.php') ?>?profesional=<?= $id ?>">Solicitar servicio</a>
+    <?php elseif ($u && $u['rol'] === 'vecino'): ?>
+      <p class="nota">Este profesional no está recibiendo solicitudes en este momento.</p>
     <?php else: ?>
       <a class="btn" href="<?= u('app/auth/login.php') ?>?volver=<?= urlencode(u('app/perfiles/perfil_publico.php') . '?id=' . $id) ?>">
         Inicia sesión para solicitar
@@ -122,8 +124,10 @@ $u       = Auth::usuario();
       <?php foreach ($portafolio as $item): ?>
         <li class="tarjeta">
           <?php if (!empty($item['imagen'])): ?>
-            <img src="<?= e(Imagen::url($item['imagen'])) ?>"
-                 alt="<?= e($item['texto_alt'] ?? $item['titulo']) ?>" loading="lazy">
+            <a class="image-zoom" href="<?= e(Imagen::url($item['imagen'])) ?>" data-lightbox data-caption="<?= e($item['titulo']) ?>">
+              <img src="<?= e(Imagen::url($item['imagen'])) ?>"
+                   alt="<?= e($item['texto_alt'] ?? $item['titulo']) ?>" loading="lazy">
+            </a>
           <?php endif; ?>
           <h3><?= e($item['titulo']) ?></h3>
           <p class="resumen"><?= e($item['descripcion'] ?? '') ?></p>
@@ -146,7 +150,11 @@ $u       = Auth::usuario();
               $<?= number_format((float) $s['precio'], 2) ?>
             </strong>
             <?php if ($u && $u['rol'] === 'vecino'): ?>
-              <a class="btn pequeno" href="<?= u('app/solicitudes/solicitud-crear.php') ?>?profesional=<?= $id ?>">Solicitar</a>
+              <?php if ((int) $p['acepta_solicitudes'] === 1): ?>
+                <a class="btn pequeno" href="<?= u('app/solicitudes/solicitud-crear.php') ?>?profesional=<?= $id ?>">Solicitar</a>
+              <?php else: ?>
+                <span class="nota">No disponible</span>
+              <?php endif; ?>
             <?php endif; ?>
           </div>
         </li>
@@ -167,8 +175,10 @@ $u       = Auth::usuario();
           </div>
           <p class="resumen"><?= nl2br(e($r['comentario'])) ?></p>
           <?php if (!empty($r['imagen'])): ?>
-            <img src="<?= e(Imagen::url($r['imagen'])) ?>"
-                 alt="<?= e($r['texto_alt'] ?? 'Imagen de la reseña') ?>" loading="lazy">
+            <a class="image-zoom" href="<?= e(Imagen::url($r['imagen'])) ?>" data-lightbox data-caption="Imagen de la reseña">
+              <img src="<?= e(Imagen::url($r['imagen'])) ?>"
+                   alt="<?= e($r['texto_alt'] ?? 'Imagen de la reseña') ?>" loading="lazy">
+            </a>
           <?php endif; ?>
           <div class="pie"><span><?= e(date('d/m/Y', strtotime($r['creado_en']))) ?></span></div>
         </li>
@@ -177,8 +187,9 @@ $u       = Auth::usuario();
   <?php endif; ?>
 </main>
 
+<?php require __DIR__ . '/../../resources/partials/lightbox.php'; ?>
 <footer>
-  <!-- <a href="terminos.php">Términos</a> · <a href="privacidad.php">Privacidad</a> -->
+  <!-- <a href="<?= u('app/paginas/terminos.php') ?>">Términos</a> · <a href="<?= u('app/paginas/privacidad.php') ?>">Privacidad</a> -->
   <p style="margin:.5rem 0 0">ServiBarrio · UTP Ingeniería Web</p>
 </footer>
 

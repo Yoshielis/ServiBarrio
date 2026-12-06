@@ -40,14 +40,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errores['email'] = 'Ese correo ya está registrado.';
         } else {
             $token = bin2hex(random_bytes(32));
-            $pdo->prepare(
-                'INSERT INTO usuarios (nombre,email,telefono,password_hash,rol,email_confirmado,
-                                       token_confirmacion,acepta_terminos_en,mayor_de_edad)
-                 VALUES (?,?,?,?,?,0,?,NOW(),1)'
-            )->execute([
-                $datos['nombre'], $datos['email'], $datos['telefono'],
-                password_hash($pass, PASSWORD_DEFAULT), $datos['rol'], $token,
-            ]);
+            try {
+                $pdo->prepare(
+                    'INSERT INTO usuarios (nombre,email,telefono,password_hash,rol,email_confirmado,
+                                           token_confirmacion,acepta_terminos_en,mayor_de_edad)
+                     VALUES (?,?,?,?,?,0,?,NOW(),1)'
+                )->execute([
+                    $datos['nombre'], $datos['email'], $datos['telefono'],
+                    password_hash($pass, PASSWORD_DEFAULT), $datos['rol'], $token,
+                ]);
+            } catch (PDOException $e) {
+                // Carrera: otra petición registró el mismo correo entre la
+                // comprobación anterior y este INSERT (índice UNIQUE).
+                if ((string) $e->getCode() === '23000') {
+                    $errores['email'] = 'Ese correo ya está registrado.';
+                } else {
+                    throw $e;
+                }
+            }
             $uid = (int) $pdo->lastInsertId();
 
             if ($datos['rol'] === 'profesional') {
@@ -71,6 +81,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body class="auth">
+<div class="auth-topbar"><?php require __DIR__ . '/../../resources/partials/back.php'; ?></div>
+<a class="auth-brand sb-brand" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a>
+
+
 <main class="caja-auth">
   <h1>Crear cuenta</h1>
   <form method="post" novalidate>

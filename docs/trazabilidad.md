@@ -1,6 +1,6 @@
 | RF | Requisito | Caso de uso | Pantalla | Implementación | Prueba |
 |----|-----------|-------------|----------|----------------|--------|
-| RF1 | Registro e inicio de sesión con tres roles | CU-01 Autenticarse | login.php | Auth::login | P-01 |
+| RF1 | Registro e inicio de sesión con tres roles | CU-01 Autenticarse | app/auth/login.php | Auth::login | P-01 |
 | RF2 | Búsqueda de profesionales por oficio y zona | CU-02 Buscar | profesionales.php | api GET /profesionales | P-02 |
 | RF3 | Verificación de expediente por el administrador | CU-03 Verificar | app/admin/ascensos.php | UPDATE profesionales.estado | P-03 |
 | RF4 | Crear solicitud de servicio | CU-04 Solicitar | solicitud_nueva.php | SolicitudRepo::crear | P-04 |

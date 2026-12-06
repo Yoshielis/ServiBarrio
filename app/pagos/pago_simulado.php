@@ -22,13 +22,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $resultado = $_POST['resultado'] ?? 'aprobado';
 
-    if ($resultado === 'aprobado' && $o['estado'] === 'pendiente') {
+    if ($resultado === 'aprobado') {
         $pdo->beginTransaction();
         try {
-            $pdo->prepare('UPDATE ordenes_pago SET estado = ?, retenido_en = NOW() WHERE id = ?')
-                ->execute(['retenido', $o['id']]);
-            $pdo->prepare('INSERT INTO movimientos_pago (orden_id, tipo, monto, nota) VALUES (?, ?, ?, ?)')
-                ->execute([$o['id'], 'retencion', $o['monto'], 'Simulación de pasarela aprobada']);
+            // SELECT ... FOR UPDATE + WHERE estado evita doble submit.
+            // Vuelve a leer dentro de la transacción.
+            $lock = $pdo->prepare('SELECT id FROM ordenes_pago WHERE id = ? AND estado = ? FOR UPDATE');
+            $lock->execute([$o['id'], 'pendiente']);
+            $aunPendiente = (bool) $lock->fetchColumn();
+
+            if ($aunPendiente) {
+                $pdo->prepare('UPDATE ordenes_pago SET estado = ?, retenido_en = NOW() WHERE id = ? AND estado = ?')
+                    ->execute(['retenido', $o['id'], 'pendiente']);
+                $pdo->prepare('INSERT INTO movimientos_pago (orden_id, tipo, monto, nota) VALUES (?, ?, ?, ?)')
+                    ->execute([$o['id'], 'retencion', $o['monto'], 'Simulación de pasarela aprobada']);
+            }
+            // Si ya estaba retenido, no se inserta segundo movimiento ni se cancela.
             $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
@@ -37,9 +46,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw $e;
         }
         header('Location: ' . u('app/solicitudes/solicitud_detalle.php') . '?id=' . (int) $o['solicitud_id'] . '&pago=ok');
-    } else {
-        $pdo->prepare('UPDATE ordenes_pago SET estado = ? WHERE id = ?')->execute(['cancelado', $o['id']]);
+    } elseif ($resultado === 'rechazado') {
+        // Rechazo solo aplica a pendiente; no cancela una orden retenida.
+        $pdo->prepare('UPDATE ordenes_pago SET estado = ? WHERE id = ? AND estado = ?')
+            ->execute(['cancelado', $o['id'], 'pendiente']);
         header('Location: ' . u('app/solicitudes/solicitud_detalle.php') . '?id=' . (int) $o['solicitud_id'] . '&pago=fallido');
+    } else {
+        http_response_code(400);
+        exit('Resultado de pago no válido.');
     }
     exit;
 }
@@ -53,6 +67,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body class="auth">
+<div class="auth-topbar"><?php require __DIR__ . '/../../resources/partials/back.php'; ?></div>
+<a class="auth-brand sb-brand" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a>
+
+
 <main class="caja-auth">
   <h1>Pago en modo prueba</h1>
   <p>Orden <strong><?= htmlspecialchars($o['referencia']) ?></strong></p>

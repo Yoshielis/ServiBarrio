@@ -20,8 +20,15 @@ $sql = 'SELECT p.id, u.nombre, c.nombre AS categoria, p.zona, p.descripcion,
 $params = [];
 
 if ($q !== '') {
-    $sql .= ' AND (u.nombre LIKE ? OR p.descripcion LIKE ? OR p.zona LIKE ?)';
-    $params[] = "%$q%"; $params[] = "%$q%"; $params[] = "%$q%";
+    // Búsqueda aproximada: no exige palabra exacta. También sinónimos comunes en español.
+    $terminos = servibarrio_terminos_busqueda($q);
+    $grupos = [];
+    foreach ($terminos as $termino) {
+        $like = '%' . $termino . '%';
+        $grupos[] = '(u.nombre LIKE ? OR p.descripcion LIKE ? OR p.zona LIKE ? OR c.nombre LIKE ? OR p.id IN (SELECT profesional_id FROM servicios WHERE activo = 1 AND (titulo LIKE ? OR descripcion LIKE ?)))';
+        $params[] = $like; $params[] = $like; $params[] = $like; $params[] = $like; $params[] = $like; $params[] = $like;
+    }
+    $sql .= ' AND (' . implode(' OR ', $grupos) . ')';
 }
 if ($cat > 0) {
     $sql .= ' AND p.categoria_id = ?';
@@ -68,6 +75,46 @@ $niveles = [
 
 $u = Auth::usuario();
 
+/** Devuelve término normalizado + sinónimos para búsqueda no exacta. */
+function servibarrio_terminos_busqueda(string $q): array
+{
+    $norm = mb_strtolower(trim($q), 'UTF-8');
+    $norm = strtr($norm, [
+        'á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n',
+        'Á'=>'a','É'=>'e','Í'=>'i','Ó'=>'o','Ú'=>'u','Ü'=>'u','Ñ'=>'n',
+    ]);
+
+    $sinonimos = [
+        'carpinteria' => ['carpinteria','carpintero','carpintera','madera','mueble','muebles','ebanisteria'],
+        'carpintero' => ['carpinteria','carpintero','carpintera','madera','mueble','muebles','ebanisteria'],
+        'carpintera' => ['carpinteria','carpintero','carpintera','madera','mueble','muebles','ebanisteria'],
+        'ebanisteria' => ['carpinteria','carpintero','madera','mueble','ebanisteria'],
+        'electricidad' => ['electricidad','electricista','electrica','tablero','tomacorriente','cableado'],
+        'electricista' => ['electricidad','electricista','electrica','tablero','tomacorriente','cableado'],
+        'plomeria' => ['plomeria','plomero','plomera','agua','fuga','tuberia'],
+        'plomero' => ['plomeria','plomero','plomera','agua','fuga','tuberia'],
+        'pintura' => ['pintura','pintor','pintora','pintar'],
+        'pintor' => ['pintura','pintor','pintora','pintar'],
+        'clases' => ['clases','clase','profesor','profesora','tutor','tutora','matematicas','programacion'],
+        'clase' => ['clases','clase','profesor','profesora','tutor','tutora','matematicas','programacion'],
+    ];
+
+    $terminos = [$norm];
+    $key = str_replace(' ', '', $norm);
+    if (isset($sinonimos[$key])) {
+        $terminos = array_merge($terminos, $sinonimos[$key]);
+    } else {
+        // También compara palabras individuales sin exigir coincidencia completa.
+        foreach (preg_split('/\s+/', $norm) ?: [] as $palabra) {
+            if ($palabra !== '') $terminos[] = $palabra;
+            $k = str_replace(' ', '', $palabra);
+            if (isset($sinonimos[$k])) $terminos = array_merge($terminos, $sinonimos[$k]);
+        }
+    }
+
+    $terminos = array_values(array_unique(array_filter(array_map('trim', $terminos))));
+    return array_slice($terminos, 0, 12);
+}
 ?>
 <!doctype html>
 <html lang="es">
@@ -80,24 +127,41 @@ $u = Auth::usuario();
 </head>
 <body class="home">
 
-<header>
-  <a class="marca" href="<?= u('index.php') ?>">ServiBarrio</a>
-  <nav>
-    <?php if ($u): ?>
-      <?php if ($u['rol'] === 'vecino'): ?>
-        <a href="<?= u('app/solicitudes/mis-solicitudes.php') ?>">Mis solicitudes</a>
-      <?php elseif ($u['rol'] === 'profesional'): ?>
-        <a href="<?= u('app/solicitudes/bandeja_solicitudes.php') ?>">Mis solicitudes</a>
+<header class="header-index header-role" data-role="index">
+  <a class="marca" href="<?= u('app/paginas/inicio.php') ?>">
+    <img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44" loading="eager" decoding="async">
+    <span>ServiBarrio</span>
+  </a>
+  <div class="header-acciones">
+    <?php require __DIR__ . '/resources/partials/back.php'; ?>
+  <details class="nav-menu">
+    <summary aria-label="Abrir menú"><span class="menu-icon" aria-hidden="true"></span><span>Menú</span></summary>
+    <nav aria-label="Navegación del directorio">
+      <?php if ($u): ?>
+        <?php if ($u['rol'] === 'vecino'): ?>
+          <small class="role-badge">Vecino</small>
+          <a href="<?= u('app/solicitudes/mis-solicitudes.php') ?>">Mis solicitudes</a>
+          <a href="<?= u('app/reclamos/mis-reclamos.php') ?>">Mis reclamos</a>
+        <?php elseif ($u['rol'] === 'profesional'): ?>
+          <small class="role-badge">Profesional</small>
+          <a href="<?= u('app/solicitudes/bandeja_solicitudes.php') ?>">Solicitudes</a>
+          <a href="<?= u('app/perfiles/mis-servicios.php') ?>">Mis servicios</a>
+          <a href="<?= u('app/perfiles/perfil_publicar.php') ?>">Mi perfil</a>
+          <a href="<?= u('app/perfiles/portafolio.php') ?>">Portafolio</a>
+        <?php else: ?>
+          <small class="role-badge">Admin</small>
+          <a href="<?= u('app/admin/index.php') ?>">Panel admin</a>
+        <?php endif; ?>
+        <a href="<?= u('app/perfiles/mi-cuenta.php') ?>">Mi cuenta</a>
+        <a class="btn-logout" href="<?= u('app/auth/logout.php') ?>">Cerrar sesión</a>
       <?php else: ?>
-        <a href="<?= u('app/admin/index.php') ?>">Panel</a>
+        <a href="<?= u('app/auth/login.php') ?>">Iniciar sesión</a>
+        <a class="btn pequeno" href="<?= u('app/auth/registro.php') ?>">Crear cuenta</a>
       <?php endif; ?>
-      <a href="<?= u('app/perfiles/mi-cuenta.php') ?>">Mi cuenta</a>
-      <a href="<?= u('app/auth/logout.php') ?>">Salir</a>
-    <?php else: ?>
-      <a href="<?= u('app/auth/login.php') ?>">Iniciar sesión</a>
-      <a class="btn pequeno" href="<?= u('app/auth/registro.php') ?>">Crear cuenta</a>
-    <?php endif; ?>
-  </nav>
+    </nav>
+  </details>
+  </div>
+</header>
 </header>
 
 <main>
@@ -174,7 +238,7 @@ $u = Auth::usuario();
               <div class="portafolio">
                 <?php foreach ($fotos as $f): ?>
                   <figure>
-                    <img src="<?= e(Imagen::url($f['imagen'])) ?>" alt="<?= e($f['texto_alt']) ?>" loading="lazy">
+                    <a class="image-zoom" href="<?= e(Imagen::url($f['imagen'])) ?>" data-lightbox data-caption="<?= e($f['titulo']) ?>"><img src="<?= e(Imagen::url($f['imagen'])) ?>" alt="<?= e($f['texto_alt']) ?>" loading="lazy"></a>
                     <figcaption><?= e($f['titulo']) ?></figcaption>
                   </figure>
                 <?php endforeach; ?>
@@ -203,8 +267,9 @@ $u = Auth::usuario();
   </section>
 </main>
 
+<?php require __DIR__ . '/resources/partials/lightbox.php'; ?>
 <footer>
-  <!-- <a href="terminos.php">Términos</a> · <a href="privacidad.php">Privacidad</a> -->
+  <a href="<?= u('app/paginas/inicio.php') ?>">Inicio</a> · <a href="<?= u('app/paginas/miembros.php') ?>">Miembros</a> · <a href="<?= u('app/paginas/terminos.php') ?>">Términos</a> · <a href="<?= u('app/paginas/privacidad.php') ?>">Privacidad</a>
   <p style="margin:.5rem 0 0">ServiBarrio · UTP Ingeniería Web</p>
 </footer>
 
