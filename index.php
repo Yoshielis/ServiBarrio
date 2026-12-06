@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
-require __DIR__ . '/src/Database.php';
-require __DIR__ . '/src/Auth.php';
-require __DIR__ . '/src/Imagen.php';
+require_once __DIR__ . '/core/bootstrap.php';
 Auth::iniciar();
 
 $pdo = Database::get();
@@ -77,14 +75,6 @@ $niveles = [
 
 $u = Auth::usuario();
 
-/** Escapa texto para HTML. */
-function e(?string $s): string
-{
-    return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
-}
-<<<<<<< HEAD
-<<<<<<< HEAD
-
 /** Devuelve término normalizado + sinónimos para búsqueda no exacta. */
 function servibarrio_terminos_busqueda(string $q): array
 {
@@ -125,10 +115,6 @@ function servibarrio_terminos_busqueda(string $q): array
     $terminos = array_values(array_unique(array_filter(array_map('trim', $terminos))));
     return array_slice($terminos, 0, 12);
 }
-=======
->>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
-=======
->>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
 ?>
 <!doctype html>
 <html lang="es">
@@ -137,67 +123,45 @@ function servibarrio_terminos_busqueda(string $q): array
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ServiBarrio · Servicios de confianza en tu comunidad</title>
   <meta name="description" content="Directorio de servicios de barrio en Panamá. Encuentra electricistas, plomeros, clases y más, con niveles de verificación claros.">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body class="home">
 
-<<<<<<< HEAD
-
-
 <header class="header-index header-role" data-role="index">
-  <a class="marca" href="inicio.php">
-    <img class="sb-brand-logo" src="img/icons/logo_servibarrio.png" alt="" width="44" height="44" loading="eager" decoding="async">
+  <a class="marca" href="<?= u('app/paginas/inicio.php') ?>">
+    <img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44" loading="eager" decoding="async">
     <span>ServiBarrio</span>
   </a>
   <div class="header-acciones">
-    <?php require __DIR__ . '/partials/back.php'; ?>
+    <?php require __DIR__ . '/resources/partials/back.php'; ?>
   <details class="nav-menu">
     <summary aria-label="Abrir menú"><span class="menu-icon" aria-hidden="true"></span><span>Menú</span></summary>
     <nav aria-label="Navegación del directorio">
       <?php if ($u): ?>
         <?php if ($u['rol'] === 'vecino'): ?>
           <small class="role-badge">Vecino</small>
-          <a href="mis-solicitudes.php">Mis solicitudes</a>
-          <a href="mis-reclamos.php">Mis reclamos</a>
+          <a href="<?= u('app/solicitudes/mis-solicitudes.php') ?>">Mis solicitudes</a>
+          <a href="<?= u('app/reclamos/mis-reclamos.php') ?>">Mis reclamos</a>
         <?php elseif ($u['rol'] === 'profesional'): ?>
           <small class="role-badge">Profesional</small>
-          <a href="bandeja_solicitudes.php">Solicitudes</a>
-          <a href="mis-servicios.php">Mis servicios</a>
-          <a href="perfil_publicar.php">Mi perfil</a>
-          <a href="portafolio.php">Portafolio</a>
+          <a href="<?= u('app/solicitudes/bandeja_solicitudes.php') ?>">Solicitudes</a>
+          <a href="<?= u('app/perfiles/mis-servicios.php') ?>">Mis servicios</a>
+          <a href="<?= u('app/perfiles/perfil_publicar.php') ?>">Mi perfil</a>
+          <a href="<?= u('app/perfiles/portafolio.php') ?>">Portafolio</a>
         <?php else: ?>
           <small class="role-badge">Admin</small>
-          <a href="admin/index.php">Panel admin</a>
+          <a href="<?= u('app/admin/index.php') ?>">Panel admin</a>
         <?php endif; ?>
-        <a href="mi-cuenta.php">Mi cuenta</a>
-        <a class="btn-logout" href="logout.php">Cerrar sesión</a>
+        <a href="<?= u('app/perfiles/mi-cuenta.php') ?>">Mi cuenta</a>
+        <a class="btn-logout" href="<?= u('app/auth/logout.php') ?>">Cerrar sesión</a>
       <?php else: ?>
-        <a href="login.php">Iniciar sesión</a>
-        <a class="btn pequeno" href="registro.php">Crear cuenta</a>
+        <a href="<?= u('app/auth/login.php') ?>">Iniciar sesión</a>
+        <a class="btn pequeno" href="<?= u('app/auth/registro.php') ?>">Crear cuenta</a>
       <?php endif; ?>
     </nav>
   </details>
   </div>
-=======
-<header>
-  <a class="marca" href="index.php">ServiBarrio</a>
-  <nav>
-    <?php if ($u): ?>
-      <?php if ($u['rol'] === 'vecino'): ?>
-        <a href="mis-solicitudes.php">Mis solicitudes</a>
-      <?php elseif ($u['rol'] === 'profesional'): ?>
-        <a href="bandeja_solicitudes.php">Mis solicitudes</a>
-      <?php else: ?>
-        <a href="admin/index.php">Panel</a>
-      <?php endif; ?>
-      <a href="mi-cuenta.php">Mi cuenta</a>
-      <a href="logout.php">Salir</a>
-    <?php else: ?>
-      <a href="login.php">Iniciar sesión</a>
-      <a class="btn pequeno" href="registro.php">Crear cuenta</a>
-    <?php endif; ?>
-  </nav>
->>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+</header>
 </header>
 
 <main>
@@ -206,7 +170,7 @@ function servibarrio_terminos_busqueda(string $q): array
     <p>Electricistas, plomeros, clases y más. Cada perfil muestra qué tanto hemos comprobado.</p>
   </section>
 
-  <form class="busqueda" method="get" action="index.php" role="search">
+  <form class="busqueda" method="get" action="<?= u('index.php') ?>" role="search">
     <div>
       <label for="q">¿Qué necesitas?</label>
       <input type="search" id="q" name="q" value="<?= e($q) ?>"
@@ -244,7 +208,7 @@ function servibarrio_terminos_busqueda(string $q): array
       <div class="vacio">
         <p><strong>No encontramos perfiles con esos filtros.</strong></p>
         <p>Prueba con otra palabra, cambia la categoría o baja el nivel mínimo.</p>
-        <a class="btn secundario" href="index.php">Ver todos</a>
+        <a class="btn secundario" href="<?= u('index.php') ?>">Ver todos</a>
       </div>
     <?php else: ?>
       <ul class="lista-perfiles">
@@ -252,7 +216,7 @@ function servibarrio_terminos_busqueda(string $q): array
           <?php
             $id     = (int) $p['id'];
             $nivelP = (int) $p['nivel'];
-            $url    = 'perfil_publico.php?id=' . $id;
+            $url    = u('app/perfiles/perfil_publico.php') . '?id=' . $id;
             $tieneResenas = (int) $p['resenas'] > 0;
           ?>
           <li class="tarjeta">
@@ -303,17 +267,9 @@ function servibarrio_terminos_busqueda(string $q): array
   </section>
 </main>
 
-<?php require __DIR__ . '/partials/lightbox.php'; ?>
+<?php require __DIR__ . '/resources/partials/lightbox.php'; ?>
 <footer>
-<<<<<<< HEAD
-<<<<<<< HEAD
-  <a href="inicio.php">Inicio</a> · <a href="miembros.php">Miembros</a> · <a href="terminos.php">Términos</a> · <a href="privacidad.php">Privacidad</a>
-=======
-  <a href="terminos.php">Términos</a> · <a href="privacidad.php">Privacidad</a>
->>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
-=======
-  <a href="terminos.php">Términos</a> · <a href="privacidad.php">Privacidad</a>
->>>>>>> parent of 7a602c0 (Merge pull request #4 from Yoshielis/refactorización)
+  <a href="<?= u('app/paginas/inicio.php') ?>">Inicio</a> · <a href="<?= u('app/paginas/miembros.php') ?>">Miembros</a> · <a href="<?= u('app/paginas/terminos.php') ?>">Términos</a> · <a href="<?= u('app/paginas/privacidad.php') ?>">Privacidad</a>
   <p style="margin:.5rem 0 0">ServiBarrio · UTP Ingeniería Web</p>
 </footer>
 

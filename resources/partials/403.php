@@ -1,0 +1,12 @@
+<?php require_once __DIR__ . '/../../core/bootstrap.php'; ?>
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sin permisos · ServiBarrio</title>
+<link rel="stylesheet" href="<?= u('resources/css/style.css') ?>"></head>
+<body>
+<a class="auth-brand sb-brand" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a>
+<main>
+  <h1>No tienes permisos para ver esta página</h1>
+  <p>Si crees que deberías tener acceso, contacta a un administrador.</p>
+  <a class="btn" href="<?= u('index.php') ?>">Volver al inicio</a>
+</main></body></html>

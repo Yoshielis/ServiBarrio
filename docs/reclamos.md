@@ -26,7 +26,7 @@ No se procesa dinero real. Pago `simulado`. Admin `admin/reclamos.php`. Historia
    - `reembolsar`: `Pago::reembolsar`; orden `retenido`/`liberado` → `reembolsado`; `movimientos.reembolso`; reclamo `resuelto`.
    - `liberar`: `Pago::liberar`; orden `retenido` → `liberado`; `solicitud.completada`; `movimientos.liberacion` + `comision`; reclamo `rechazado`.
    - `revision`: `en_revision`, no mover dinero.
-7. **Liberación normal** `Pago::liberar`; `solicitud_detalle`; `pago_liberar`; `cron/liberar_automatico.php`. `Pago::liberar` retenido; `movimientos`; `bool`.
+7. **Liberación normal** `Pago::liberar`; `solicitud_detalle`; `pago_liberar`; `storage/cron/liberar_automatico.php`. `Pago::liberar` retenido; `movimientos`; `bool`.
 8. **Cron** `retenido` 7 días; `Pago::liberar`, quien=0. `cron` no `PHP_SAPI`, no token, no `.htaccess`. Pendiente. No tests. `solicitud.completada`. No notificación.
 9. **Posterior** historial. No reabrir cerrado. Admin no borra. Reseña requiere `solicitud.completada`; `ON DUPLICATE KEY UPDATE`; no `reclamo` elimina reseña; `resenas` `pendiente`,`publicada`,`oculta`; no admin reseñas, no revisión `reclamo` en reseña.
 
