@@ -10,16 +10,15 @@ return [
         'charset' => 'utf8mb4',
     ],
     'app' => [
-        // URL base sin barra final. Ajústala si la app está en una subcarpeta.
-        'url' => getenv('SERVIBARRIO_APP_URL') ?: 'http://localhost/Directorio-de-Servicios-Verificados-del-Barrio',
+        'url' => getenv('SERVIBARRIO_APP_URL') ?: 'http://localhost/ServiBarrio',
         'nombre' => 'ServiBarrio',
         'comision' => 0.05,
-        // Debe ser false en producción. No mostrar errores PHP a usuarios finales.
         'debug' => false,
+        // En producción debe ser false: los códigos se envían por correo/SMS.
+        'mostrar_codigos' => false,
         'zona_horaria' => 'America/Panama',
     ],
     'mail' => [
-        // Código preparado para una integración futura; no contiene secretos reales.
         'host' => getenv('SERVIBARRIO_MAIL_HOST') ?: 'smtp.example.com',
         'port' => (int) (getenv('SERVIBARRIO_MAIL_PORT') ?: 587),
         'user' => getenv('SERVIBARRIO_MAIL_USER') ?: 'no-reply@example.com',

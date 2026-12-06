@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
-require __DIR__ . '/src/Database.php';
-require __DIR__ . '/src/Auth.php';
-require __DIR__ . '/src/Imagen.php';
+require_once __DIR__ . '/core/bootstrap.php';
 Auth::iniciar();
 
 $pdo = Database::get();
@@ -17,13 +15,20 @@ $sql = 'SELECT p.id, u.nombre, c.nombre AS categoria, p.zona, p.descripcion,
           FROM profesionales p
           JOIN usuarios u     ON u.id = p.usuario_id
           JOIN categorias c   ON c.id = p.categoria_id
-          LEFT JOIN resenas r ON r.profesional_id = p.id AND r.estado = "publicada"
-         WHERE p.estado = "publicado" AND u.activo = 1 AND u.email_confirmado = 1';
+          LEFT JOIN resenas r ON r.profesional_id = p.id AND r.estado = \'publicada\'
+         WHERE p.estado = \'publicado\' AND u.activo = 1 AND u.email_confirmado = 1';
 $params = [];
 
 if ($q !== '') {
-    $sql .= ' AND (u.nombre LIKE ? OR p.descripcion LIKE ? OR p.zona LIKE ?)';
-    $params[] = "%$q%"; $params[] = "%$q%"; $params[] = "%$q%";
+    // Búsqueda aproximada: no exige palabra exacta. También sinónimos comunes en español.
+    $terminos = servibarrio_terminos_busqueda($q);
+    $grupos = [];
+    foreach ($terminos as $termino) {
+        $like = '%' . $termino . '%';
+        $grupos[] = '(u.nombre LIKE ? OR p.descripcion LIKE ? OR p.zona LIKE ? OR c.nombre LIKE ? OR p.id IN (SELECT profesional_id FROM servicios WHERE activo = 1 AND (titulo LIKE ? OR descripcion LIKE ?)))';
+        $params[] = $like; $params[] = $like; $params[] = $like; $params[] = $like; $params[] = $like; $params[] = $like;
+    }
+    $sql .= ' AND (' . implode(' OR ', $grupos) . ')';
 }
 if ($cat > 0) {
     $sql .= ' AND p.categoria_id = ?';
@@ -34,7 +39,7 @@ if ($nivel !== '' && ctype_digit($nivel)) {
     $params[] = (int) $nivel;
 }
 $sql .= ' GROUP BY p.id, u.nombre, c.nombre, p.zona, p.descripcion, p.nivel, p.anios_experiencia
-         ORDER BY p.nivel DESC, calificacion DESC, u.nombre';
+          ORDER BY p.nivel DESC, calificacion DESC, u.nombre';
 
 $st = $pdo->prepare($sql);
 $st->execute($params);
@@ -69,11 +74,46 @@ $niveles = [
 ];
 
 $u = Auth::usuario();
-$hayFiltros = $q !== '' || $cat > 0 || $nivel !== '';
 
-function e(?string $s): string
+/** Devuelve término normalizado + sinónimos para búsqueda no exacta. */
+function servibarrio_terminos_busqueda(string $q): array
 {
-    return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+    $norm = mb_strtolower(trim($q), 'UTF-8');
+    $norm = strtr($norm, [
+        'á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n',
+        'Á'=>'a','É'=>'e','Í'=>'i','Ó'=>'o','Ú'=>'u','Ü'=>'u','Ñ'=>'n',
+    ]);
+
+    $sinonimos = [
+        'carpinteria' => ['carpinteria','carpintero','carpintera','madera','mueble','muebles','ebanisteria'],
+        'carpintero' => ['carpinteria','carpintero','carpintera','madera','mueble','muebles','ebanisteria'],
+        'carpintera' => ['carpinteria','carpintero','carpintera','madera','mueble','muebles','ebanisteria'],
+        'ebanisteria' => ['carpinteria','carpintero','madera','mueble','ebanisteria'],
+        'electricidad' => ['electricidad','electricista','electrica','tablero','tomacorriente','cableado'],
+        'electricista' => ['electricidad','electricista','electrica','tablero','tomacorriente','cableado'],
+        'plomeria' => ['plomeria','plomero','plomera','agua','fuga','tuberia'],
+        'plomero' => ['plomeria','plomero','plomera','agua','fuga','tuberia'],
+        'pintura' => ['pintura','pintor','pintora','pintar'],
+        'pintor' => ['pintura','pintor','pintora','pintar'],
+        'clases' => ['clases','clase','profesor','profesora','tutor','tutora','matematicas','programacion'],
+        'clase' => ['clases','clase','profesor','profesora','tutor','tutora','matematicas','programacion'],
+    ];
+
+    $terminos = [$norm];
+    $key = str_replace(' ', '', $norm);
+    if (isset($sinonimos[$key])) {
+        $terminos = array_merge($terminos, $sinonimos[$key]);
+    } else {
+        // También compara palabras individuales sin exigir coincidencia completa.
+        foreach (preg_split('/\s+/', $norm) ?: [] as $palabra) {
+            if ($palabra !== '') $terminos[] = $palabra;
+            $k = str_replace(' ', '', $palabra);
+            if (isset($sinonimos[$k])) $terminos = array_merge($terminos, $sinonimos[$k]);
+        }
+    }
+
+    $terminos = array_values(array_unique(array_filter(array_map('trim', $terminos))));
+    return array_slice($terminos, 0, 12);
 }
 ?>
 <!doctype html>
@@ -83,56 +123,54 @@ function e(?string $s): string
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ServiBarrio · Servicios de confianza en tu comunidad</title>
   <meta name="description" content="Directorio de servicios de barrio en Panamá. Encuentra electricistas, plomeros, clases y más, con niveles de verificación claros.">
-  <meta name="theme-color" content="#e9a63c">
-  <link rel="icon" href="img/logo.webp">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body class="home">
 
-<a class="saltar" href="#contenido">Saltar al contenido</a>
-
-<header>
-  <a class="marca" href="index.php">ServiBarrio</a>
-  <nav aria-label="Principal">
-    <?php if ($u): ?>
-      <?php if ($u['rol'] === 'vecino'): ?>
-        <a href="mis-solicitudes.php">Mis solicitudes</a>
-      <?php elseif ($u['rol'] === 'profesional'): ?>
-        <a href="bandeja_solicitudes.php">Mis solicitudes</a>
+<header class="header-index header-role" data-role="index">
+  <a class="marca" href="<?= u('app/paginas/inicio.php') ?>">
+    <img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44" loading="eager" decoding="async">
+    <span>ServiBarrio</span>
+  </a>
+  <div class="header-acciones">
+    <?php require __DIR__ . '/resources/partials/back.php'; ?>
+  <details class="nav-menu">
+    <summary aria-label="Abrir menú"><span class="menu-icon" aria-hidden="true"></span><span>Menú</span></summary>
+    <nav aria-label="Navegación del directorio">
+      <?php if ($u): ?>
+        <?php if ($u['rol'] === 'vecino'): ?>
+          <small class="role-badge">Vecino</small>
+          <a href="<?= u('app/solicitudes/mis-solicitudes.php') ?>">Mis solicitudes</a>
+          <a href="<?= u('app/reclamos/mis-reclamos.php') ?>">Mis reclamos</a>
+        <?php elseif ($u['rol'] === 'profesional'): ?>
+          <small class="role-badge">Profesional</small>
+          <a href="<?= u('app/solicitudes/bandeja_solicitudes.php') ?>">Solicitudes</a>
+          <a href="<?= u('app/perfiles/mis-servicios.php') ?>">Mis servicios</a>
+          <a href="<?= u('app/perfiles/perfil_publicar.php') ?>">Mi perfil</a>
+          <a href="<?= u('app/perfiles/portafolio.php') ?>">Portafolio</a>
+        <?php else: ?>
+          <small class="role-badge">Admin</small>
+          <a href="<?= u('app/admin/index.php') ?>">Panel admin</a>
+        <?php endif; ?>
+        <a href="<?= u('app/perfiles/mi-cuenta.php') ?>">Mi cuenta</a>
+        <a class="btn-logout" href="<?= u('app/auth/logout.php') ?>">Cerrar sesión</a>
       <?php else: ?>
-        <a href="admin/index.php">Panel</a>
+        <a href="<?= u('app/auth/login.php') ?>">Iniciar sesión</a>
+        <a class="btn pequeno" href="<?= u('app/auth/registro.php') ?>">Crear cuenta</a>
       <?php endif; ?>
-      <a href="mi-cuenta.php">Mi cuenta</a>
-      <a href="logout.php">Salir</a>
-    <?php else: ?>
-      <a href="login.php">Iniciar sesión</a>
-      <a class="btn pequeno" href="registro.php">Crear cuenta</a>
-    <?php endif; ?>
-  </nav>
+    </nav>
+  </details>
+  </div>
+</header>
 </header>
 
-<main id="contenido">
-  <section class="hero destacado">
-    <div>
-      <span class="etiqueta-hero">Directorio del barrio</span>
-      <h1>Encuentra a alguien de confianza en tu barrio</h1>
-      <p class="entradilla">
-        Electricistas, plomeros, clases y más. Cada perfil muestra qué tanto hemos
-        comprobado, para que sepas a quién abres la puerta.
-      </p>
-      <div class="hero-acciones">
-        <a class="btn" href="#resultados">Buscar un profesional</a>
-        <?php if (!$u): ?>
-          <a class="btn secundario" href="registro.php">Ofrecer mis servicios</a>
-        <?php endif; ?>
-      </div>
-    </div>
-    <div class="hero-marca">
-      <img src="img/logo.webp" alt="" width="300" height="300">
-    </div>
+<main>
+  <section class="hero">
+    <h1>Encuentra a alguien de confianza en tu barrio</h1>
+    <p>Electricistas, plomeros, clases y más. Cada perfil muestra qué tanto hemos comprobado.</p>
   </section>
 
-  <form class="busqueda" method="get" action="index.php" role="search">
+  <form class="busqueda" method="get" action="<?= u('index.php') ?>" role="search">
     <div>
       <label for="q">¿Qué necesitas?</label>
       <input type="search" id="q" name="q" value="<?= e($q) ?>"
@@ -161,24 +199,16 @@ function e(?string $s): string
     <button class="btn" type="submit">Buscar</button>
   </form>
 
-  <section id="resultados" aria-labelledby="titulo-resultados">
-    <div class="cabecera-seccion">
-      <h2 id="titulo-resultados">Profesionales disponibles</h2>
-      <?php if ($hayFiltros): ?>
-        <a class="texto-suave" href="index.php">Limpiar filtros</a>
-      <?php endif; ?>
-    </div>
-
-    <p class="resultado-conteo" role="status">
+  <section class="resultados">
+    <p class="meta" style="color:var(--gris);font-size:.9rem;margin-bottom:.75rem">
       <?= count($perfiles) ?> <?= count($perfiles) === 1 ? 'profesional encontrado' : 'profesionales encontrados' ?>
-      <?php if ($q !== ''): ?> para «<?= e($q) ?>»<?php endif; ?>
     </p>
 
     <?php if (!$perfiles): ?>
       <div class="vacio">
         <p><strong>No encontramos perfiles con esos filtros.</strong></p>
         <p>Prueba con otra palabra, cambia la categoría o baja el nivel mínimo.</p>
-        <a class="btn secundario" href="index.php">Ver todos</a>
+        <a class="btn secundario" href="<?= u('index.php') ?>">Ver todos</a>
       </div>
     <?php else: ?>
       <ul class="lista-perfiles">
@@ -186,7 +216,7 @@ function e(?string $s): string
           <?php
             $id     = (int) $p['id'];
             $nivelP = (int) $p['nivel'];
-            $url    = 'perfil_publico.php?id=' . $id;
+            $url    = u('app/perfiles/perfil_publico.php') . '?id=' . $id;
             $tieneResenas = (int) $p['resenas'] > 0;
           ?>
           <li class="tarjeta">
@@ -208,7 +238,7 @@ function e(?string $s): string
               <div class="portafolio">
                 <?php foreach ($fotos as $f): ?>
                   <figure>
-                    <img src="<?= e(Imagen::url($f['imagen'])) ?>" alt="<?= e($f['texto_alt']) ?>" loading="lazy">
+                    <a class="image-zoom" href="<?= e(Imagen::url($f['imagen'])) ?>" data-lightbox data-caption="<?= e($f['titulo']) ?>"><img src="<?= e(Imagen::url($f['imagen'])) ?>" alt="<?= e($f['texto_alt']) ?>" loading="lazy"></a>
                     <figcaption><?= e($f['titulo']) ?></figcaption>
                   </figure>
                 <?php endforeach; ?>
@@ -227,7 +257,7 @@ function e(?string $s): string
                 <?php endif; ?>
                 · <?= (int) $p['anios_experiencia'] ?> años
               </span>
-              <a href="<?= e($url) ?>">Ver perfil<span class="oculto"> de <?= e($p['nombre']) ?></span></a>
+              <a href="<?= e($url) ?>">Ver perfil</a>
             </div>
           </li>
 
@@ -237,7 +267,11 @@ function e(?string $s): string
   </section>
 </main>
 
-<?php require __DIR__ . '/partials/pie.php'; ?>
+<?php require __DIR__ . '/resources/partials/lightbox.php'; ?>
+<footer>
+  <a href="<?= u('app/paginas/inicio.php') ?>">Inicio</a> · <a href="<?= u('app/paginas/miembros.php') ?>">Miembros</a> · <a href="<?= u('app/paginas/terminos.php') ?>">Términos</a> · <a href="<?= u('app/paginas/privacidad.php') ?>">Privacidad</a>
+  <p style="margin:.5rem 0 0">ServiBarrio · UTP Ingeniería Web</p>
+</footer>
 
 </body>
 </html>
