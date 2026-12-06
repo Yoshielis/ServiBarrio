@@ -3,8 +3,8 @@ vendor/
 node_modules/
 
 # Configuración local y secretos
-core/config/config.php
-core/config/*.local.php
+config/config.php
+config/*.local.php
 .env
 .env.*
 !.env.example

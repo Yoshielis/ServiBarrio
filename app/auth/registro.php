@@ -40,14 +40,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errores['email'] = 'Ese correo ya está registrado.';
         } else {
             $token = bin2hex(random_bytes(32));
-            $pdo->prepare(
-                'INSERT INTO usuarios (nombre,email,telefono,password_hash,rol,email_confirmado,
-                                       token_confirmacion,acepta_terminos_en,mayor_de_edad)
-                 VALUES (?,?,?,?,?,0,?,NOW(),1)'
-            )->execute([
-                $datos['nombre'], $datos['email'], $datos['telefono'],
-                password_hash($pass, PASSWORD_DEFAULT), $datos['rol'], $token,
-            ]);
+            try {
+                $pdo->prepare(
+                    'INSERT INTO usuarios (nombre,email,telefono,password_hash,rol,email_confirmado,
+                                           token_confirmacion,acepta_terminos_en,mayor_de_edad)
+                     VALUES (?,?,?,?,?,0,?,NOW(),1)'
+                )->execute([
+                    $datos['nombre'], $datos['email'], $datos['telefono'],
+                    password_hash($pass, PASSWORD_DEFAULT), $datos['rol'], $token,
+                ]);
+            } catch (PDOException $e) {
+                // Carrera: otra petición registró el mismo correo entre la
+                // comprobación anterior y este INSERT (índice UNIQUE).
+                if ((string) $e->getCode() === '23000') {
+                    $errores['email'] = 'Ese correo ya está registrado.';
+                } else {
+                    throw $e;
+                }
+            }
             $uid = (int) $pdo->lastInsertId();
 
             if ($datos['rol'] === 'profesional') {

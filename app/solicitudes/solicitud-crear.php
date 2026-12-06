@@ -17,7 +17,9 @@ $st = $pdo->prepare(
        FROM profesionales p
        JOIN usuarios u   ON u.id = p.usuario_id
        JOIN categorias c ON c.id = p.categoria_id
-      WHERE p.id = ? AND p.estado = \'publicado\''
+      WHERE p.id = ? AND p.estado = \'publicado\'
+        AND p.acepta_solicitudes = 1
+        AND u.activo = 1 AND u.email_confirmado = 1'
 );
 $st->execute([$pid]);
 $prof = $st->fetch();

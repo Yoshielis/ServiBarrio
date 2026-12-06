@@ -66,9 +66,17 @@ CREATE TABLE `usuarios` (
 CREATE TABLE `categorias` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `nombre` VARCHAR(80) NOT NULL,
+  `slug` VARCHAR(100) DEFAULT NULL,
+  `descripcion` VARCHAR(255) DEFAULT NULL,
+  `parent_id` INT DEFAULT NULL,
+  `orden` INT NOT NULL DEFAULT 0,
   `activa` TINYINT NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `nombre` (`nombre`)
+  UNIQUE KEY `nombre` (`nombre`),
+  UNIQUE KEY `slug` (`slug`),
+  KEY `parent_id` (`parent_id`),
+  KEY `orden` (`orden`),
+  CONSTRAINT `categorias_parent_fk` FOREIGN KEY (`parent_id`) REFERENCES `categorias` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -77,7 +85,7 @@ CREATE TABLE `categorias` (
 CREATE TABLE `profesionales` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `usuario_id` INT NOT NULL,
-  `categoria_id` INT NOT NULL,
+  `categoria_id` INT DEFAULT NULL,
   `zona` VARCHAR(120) NOT NULL,
   `descripcion` TEXT NOT NULL,
   `anios_experiencia` TINYINT UNSIGNED NOT NULL DEFAULT 0,
@@ -91,7 +99,7 @@ CREATE TABLE `profesionales` (
   KEY `idx_prof_categoria` (`categoria_id`),
   KEY `idx_prof_zona` (`zona`),
   CONSTRAINT `profesionales_ibfk_1` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `profesionales_ibfk_2` FOREIGN KEY (`categoria_id`) REFERENCES `categorias` (`id`)
+  CONSTRAINT `profesionales_ibfk_2` FOREIGN KEY (`categoria_id`) REFERENCES `categorias` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -237,7 +245,8 @@ CREATE TABLE `ordenes_pago` (
   `creado_en` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `referencia` (`referencia`),
-  KEY `solicitud_id` (`solicitud_id`),
+  UNIQUE KEY `solicitud_id` (`solicitud_id`),
+  KEY `solicitud_id_lookup` (`solicitud_id`),
   CONSTRAINT `ordenes_pago_ibfk_1` FOREIGN KEY (`solicitud_id`) REFERENCES `solicitudes` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

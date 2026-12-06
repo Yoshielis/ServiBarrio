@@ -16,6 +16,8 @@ return [
         'comision' => 0.05,
         // Debe ser false en producción. No mostrar errores PHP a usuarios finales.
         'debug' => false,
+        // En producción debe ser false: los códigos se envían por correo/SMS.
+        'mostrar_codigos' => false,
         'zona_horaria' => 'America/Panama',
     ],
     'mail' => [

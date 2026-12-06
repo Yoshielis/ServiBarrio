@@ -34,25 +34,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $accion = $_POST['accion'] ?? '';
 
-    if ($accion === 'pagar' && $esVecino && !$s['orden_id'] && $s['monto_acordado'] !== null) {
-        $o = Pago::crearOrden($id, (float) $s['monto_acordado'], $s['metodo_pago']);
-        header('Location: ' . u('app/pagos/pago_iniciar.php') . '?orden=' . urlencode($o['referencia']));
-        exit;
+    if ($accion === 'pagar' && $esVecino && !$s['orden_id'] && $s['monto_acordado'] !== null
+        && !in_array($s['estado'], ['cancelada', 'completada'], true)) {
+        try {
+            $o = Pago::crearOrden($id, (float) $s['monto_acordado'], $s['metodo_pago']);
+            $destino = Pago::iniciarCobro((int) $o['id']);
+            header('Location: ' . $destino);
+            exit;
+        } catch (Throwable $e) {
+            $error = 'No se pudo iniciar el pago. Recarga la página e inténtalo de nuevo.';
+        }
     }
 
     if ($accion === 'liberar' && $esVecino && $s['orden_id'] && $s['estado_pago'] === 'retenido') {
-        Pago::liberar((int) $s['orden_id'], (int) $u['id']);
-        $aviso = 'Pago liberado. La solicitud quedó completada.';
+        if (Pago::liberar((int) $s['orden_id'], (int) $u['id'])) {
+            $aviso = 'Pago liberado. La solicitud quedó completada.';
+        } else {
+            $error = 'No se pudo liberar el pago. La orden ya no está retenida o no existe.';
+        }
     }
 
     if ($accion === 'cancelar' && $esVecino && in_array($s['estado'], ['pendiente','aceptada'], true)) {
+        if ($s['orden_id'] && in_array($s['estado_pago'], ['retenido','liberado'], true)) {
+            // Si ya había dinero comprometido, se devuelve al cancelar.
+            Pago::reembolsar((int) $s['orden_id'], 'Solicitud cancelada por el vecino');
+        } elseif ($s['orden_id'] && $s['estado_pago'] === 'pendiente') {
+            $pdo->prepare("UPDATE ordenes_pago SET estado = 'cancelado' WHERE id = ? AND estado = 'pendiente'")
+                ->execute([(int) $s['orden_id']]);
+        }
         $pdo->prepare('UPDATE solicitudes SET estado = ? WHERE id = ?')->execute(['cancelada', $id]);
         $aviso = 'Solicitud cancelada.';
     }
 
     if ($accion === 'aceptar' && $esProf && $s['estado'] === 'pendiente') {
-        $pdo->prepare('UPDATE solicitudes SET estado = ? WHERE id = ?')->execute(['aceptada', $id]);
-        $aviso = 'Solicitud aceptada.';
+        $monto = (float) str_replace(',', '.', trim($_POST['monto'] ?? ''));
+        if ($monto <= 0 || $monto > 100000) {
+            $error = 'Indica un monto acordado válido, mayor que 0 y menor que 100000.';
+        } else {
+            $pdo->prepare(
+                'UPDATE solicitudes SET estado = ?, monto_acordado = ? WHERE id = ? AND estado = ?'
+            )->execute(['aceptada', $monto, $id, 'pendiente']);
+            $aviso = 'Solicitud aceptada. Monto acordado: $' . number_format($monto, 2) . '.';
+        }
     }
 
     if ($accion === 'rechazar' && $esProf && $s['estado'] === 'pendiente') {
@@ -84,10 +107,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             if ($error === '') {
+                // Al editar sin subir imagen nueva se conserva la anterior
+                // (antes se borraba la referencia en cada edición).
+                if ($imagen === null) {
+                    $prev = $pdo->prepare('SELECT imagen FROM resenas WHERE solicitud_id = ?');
+                    $prev->execute([$id]);
+                    $imagen = ($prev->fetchColumn() ?: null);
+                }
+                // Toda edición vuelve a moderación: evita cambiar una reseña ya
+                // publicada sin revisión.
                 $pdo->prepare(
                     'INSERT INTO resenas (solicitud_id, profesional_id, calificacion, comentario, imagen, texto_alt)
                      VALUES (?, ?, ?, ?, ?, ?)
-                     ON DUPLICATE KEY UPDATE calificacion = ?, comentario = ?, imagen = ?, texto_alt = ?'
+                     ON DUPLICATE KEY UPDATE calificacion = ?, comentario = ?, imagen = ?, texto_alt = ?, estado = \'pendiente\''
                 )->execute([
                     $id, $s['prof_id'], $cal, $com, $imagen, $textoAlt === '' ? null : $textoAlt,
                     $cal, $com, $imagen, $textoAlt === '' ? null : $textoAlt,
@@ -110,6 +142,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body>
+
+
 <?php
 if ($esProf)      require __DIR__ . '/../../resources/partials/nav_profesional.php';
 elseif ($esAdmin) require __DIR__ . '/../../resources/partials/nav_admin.php';
@@ -140,6 +174,10 @@ else              require __DIR__ . '/../../resources/partials/nav_vecino.php';
       <button class="btn" name="accion" value="pagar">Pagar $<?= number_format((float) $s['monto_acordado'], 2) ?></button>
     <?php endif; ?>
 
+    <?php if ($esVecino && $s['referencia'] && $s['estado_pago'] === 'pendiente'): ?>
+      <a class="btn" href="<?= u('app/pagos/pago_iniciar.php') ?>?orden=<?= urlencode($s['referencia']) ?>">Continuar con el pago</a>
+    <?php endif; ?>
+
     <?php if ($esVecino && $s['estado_pago'] === 'retenido'): ?>
       <button class="btn" name="accion" value="liberar">Confirmar trabajo hecho y liberar pago</button>
     <?php endif; ?>
@@ -149,7 +187,12 @@ else              require __DIR__ . '/../../resources/partials/nav_vecino.php';
     <?php endif; ?>
 
     <?php if ($esProf && $s['estado'] === 'pendiente'): ?>
-      <button class="btn" name="accion" value="aceptar">Aceptar</button>
+      <label class="monto-acuerdo">Monto acordado (USD)
+        <input type="number" name="monto" min="0.01" max="100000" step="0.01"
+               value="<?= $s['monto_acordado'] !== null ? htmlspecialchars((string) $s['monto_acordado'], ENT_QUOTES, 'UTF-8') : '' ?>"
+               placeholder="Ej. 45.00">
+      </label>
+      <button class="btn" name="accion" value="aceptar">Aceptar con este monto</button>
       <button class="btn secundario" name="accion" value="rechazar">Rechazar</button>
     <?php endif; ?>
   </form>

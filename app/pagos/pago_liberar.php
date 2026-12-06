@@ -20,7 +20,10 @@ if (!$o || (int) $o['usuario_id'] !== (int) $u['id']) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
-    Pago::liberar($ordenId, (int) $u['id']);
+    if (!Pago::liberar($ordenId, (int) $u['id'])) {
+        header('Location: ' . u('app/solicitudes/solicitud_detalle.php') . '?id=' . (int) $o['solicitud_id'] . '&error=no-retenido');
+        exit;
+    }
     header('Location: ' . u('app/solicitudes/solicitud_detalle.php') . '?id=' . (int) $o['solicitud_id'] . '&liberado=1');
     exit;
 }
@@ -34,6 +37,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body class="auth">
+<div class="auth-topbar"><?php require __DIR__ . '/../../resources/partials/back.php'; ?></div>
+<a class="auth-brand sb-brand" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a>
+
+
 <main class="caja-auth">
   <h1>Confirmar liberación del pago</h1>
   <p>Al liberar el pago confirmas que el trabajo se realizó correctamente. Esta acción no se puede deshacer.</p>

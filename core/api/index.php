@@ -21,6 +21,23 @@ function entrada(): array
     return $d;
 }
 
+/** Al cancelar una solicitud, deja el pago en un estado coherente. */
+function cancelarOrdenDeSolicitud(PDO $pdo, int $solicitudId): void
+{
+    $st = $pdo->prepare('SELECT id, estado FROM ordenes_pago WHERE solicitud_id = ?');
+    $st->execute([$solicitudId]);
+    $o = $st->fetch();
+    if (!$o) {
+        return;
+    }
+    if (in_array($o['estado'], ['retenido', 'liberado'], true)) {
+        Pago::reembolsar((int) $o['id'], 'Solicitud #' . $solicitudId . ' cancelada');
+    } elseif ($o['estado'] === 'pendiente') {
+        $pdo->prepare("UPDATE ordenes_pago SET estado = 'cancelado' WHERE id = ? AND estado = 'pendiente'")
+            ->execute([(int) $o['id']]);
+    }
+}
+
 $metodo  = $_SERVER['REQUEST_METHOD'];
 $ruta    = trim($_SERVER['PATH_INFO'] ?? '', '/');
 $partes  = $ruta === '' ? [] : explode('/', $ruta);
@@ -85,12 +102,13 @@ try {
                        FROM profesionales p
                        JOIN usuarios u   ON u.id = p.usuario_id
                        JOIN categorias c ON c.id = p.categoria_id
-                      WHERE p.id = ?'
+                      WHERE p.id = ? AND p.estado = \'publicado\'
+                        AND u.activo = 1 AND u.email_confirmado = 1'
                 );
                 $st->execute([$id]);
                 $p = $st->fetch();
                 if (!$p) responder(404, ['error' => 'Profesional no encontrado.']);
-                $sv = $pdo->prepare('SELECT id, titulo, precio, activo FROM servicios WHERE profesional_id = ?');
+                $sv = $pdo->prepare('SELECT id, titulo, precio, activo FROM servicios WHERE profesional_id = ? AND activo = 1');
                 $sv->execute([$id]);
                 $p['servicios'] = $sv->fetchAll();
                 responder(200, ['data' => $p]);
@@ -162,7 +180,7 @@ try {
                     responder(422, ['errores' => ['estado' => 'Estado no válido.']]);
                 }
                 $st = $pdo->prepare(
-                    'SELECT s.usuario_id, p.usuario_id AS prof_usuario FROM solicitudes s
+                    'SELECT s.usuario_id, s.estado, p.usuario_id AS prof_usuario FROM solicitudes s
                        JOIN profesionales p ON p.id = s.profesional_id WHERE s.id = ?'
                 );
                 $st->execute([$id]);
@@ -171,23 +189,36 @@ try {
 
                 $esVecino = (int) $s['usuario_id'] === (int) $auth['id'];
                 $esProf   = (int) $s['prof_usuario'] === (int) $auth['id'];
-                $permitido = ($esProf && in_array($estado, ['aceptada','completada','cancelada'], true))
-                          || ($esVecino && $estado === 'cancelada')
+                $estadoActual = $s['estado'];
+                // "completada" solo la fija la liberación del pago (o un admin);
+                // el profesional no puede saltarse el cobro marcándola.
+                $permitido = ($esProf && (
+                                  ($estado === 'aceptada' && $estadoActual === 'pendiente')
+                               || ($estado === 'cancelada' && $estadoActual === 'pendiente')))
+                          || ($esVecino && $estado === 'cancelada'
+                              && in_array($estadoActual, ['pendiente', 'aceptada'], true))
                           || $auth['rol'] === 'admin';
                 if (!$permitido) responder(403, ['error' => 'Sin permisos para ese cambio.']);
 
+                if ($estado === 'cancelada') {
+                    cancelarOrdenDeSolicitud($pdo, $id);
+                }
                 $pdo->prepare('UPDATE solicitudes SET estado = ? WHERE id = ?')->execute([$estado, $id]);
                 responder(200, ['data' => ['id' => $id, 'estado' => $estado]]);
             }
 
             if ($metodo === 'DELETE' && $id !== null) {
-                $st = $pdo->prepare('SELECT usuario_id FROM solicitudes WHERE id = ?');
+                $st = $pdo->prepare('SELECT usuario_id, estado FROM solicitudes WHERE id = ?');
                 $st->execute([$id]);
                 $s = $st->fetch();
                 if (!$s) responder(404, ['error' => 'Solicitud no encontrada.']);
                 if ((int) $s['usuario_id'] !== (int) $auth['id'] && $auth['rol'] !== 'admin') {
                     responder(403, ['error' => 'Sin permisos.']);
                 }
+                if ($s['estado'] === 'completada') {
+                    responder(409, ['error' => 'Una solicitud completada no se puede cancelar.']);
+                }
+                self::cancelarOrdenDeSolicitud($pdo, $id);
                 // Desactivación lógica: se conserva el historial
                 $pdo->prepare('UPDATE solicitudes SET estado = ? WHERE id = ?')->execute(['cancelada', $id]);
                 responder(200, ['data' => ['id' => $id, 'estado' => 'cancelada']]);

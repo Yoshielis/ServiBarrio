@@ -34,6 +34,10 @@ if (!empty($_GET['token'])) {
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body class="auth">
+<div class="auth-topbar"><?php require __DIR__ . '/../../resources/partials/back.php'; ?></div>
+<a class="auth-brand sb-brand" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a>
+
+
 <main class="caja-auth">
   <h1><?= $ok ? 'Listo' : 'Confirmación de correo' ?></h1>
   <p class="<?= $ok ? 'exito' : 'aviso' ?>"><?= htmlspecialchars($mensaje) ?></p>

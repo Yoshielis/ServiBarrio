@@ -7,8 +7,9 @@ $error = '';
 $volver = $_GET['volver'] ?? $_POST['volver'] ?? u('index.php');
 $volver = str_replace(["\r", "\n", "\0"], '', (string) $volver);
 if ($volver === ''
-    || str_starts_with($volver, '//')
     || str_starts_with($volver, '\\')
+    || str_contains($volver, '\\')
+    || str_contains($volver, '//')
     || preg_match('#^[a-z][a-z0-9+.-]*:#i', $volver)) {
     $volver = u('index.php');
 }
@@ -32,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'id' => (int) $u['id'], 'nombre' => $u['nombre'],
             'email' => $u['email'], 'rol' => $u['rol'],
         ];
+        unset($_SESSION['_sb_verificado']);
         Contacto::auditar((int) $u['id'], 'inicio_sesion');
         header('Location: ' . ($volver !== '' ? $volver : u('index.php')));
         exit;
