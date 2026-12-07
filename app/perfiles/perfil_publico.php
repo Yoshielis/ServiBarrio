@@ -69,8 +69,9 @@ $u       = Auth::usuario();
 </head>
 <body>
 
-
-
+<?php if ($u && $u['rol'] === 'profesional' && (int) $u['id'] === (int) $p['usuario_id']): ?>
+  <?php require __DIR__ . '/../../resources/partials/nav_profesional.php'; ?>
+<?php else: ?>
 <header>
   <a class="marca" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a>
   <div class="header-acciones">
@@ -88,6 +89,7 @@ $u       = Auth::usuario();
   </details>
   </div>
 </header>
+<?php endif; ?>
 
 <main>
   <p class="migas"><a href="<?= u('index.php') ?>">Inicio</a> › <?= e($p['categoria']) ?> › <?= e($p['nombre']) ?></p>
@@ -104,7 +106,7 @@ $u       = Auth::usuario();
     <p><?= nl2br(e($p['descripcion'])) ?></p>
 
     <?php if ($u && (int) $u['id'] === (int) $p['usuario_id']): ?>
-      <a class="btn secundario" href="<?= u('app/perfiles/mis-servicios.php') ?>">Editar mi perfil</a>
+      <a class="btn secundario" href="<?= u('app/perfiles/perfil_publicar.php') ?>">Editar mi perfil</a>
     <?php elseif ($u && $u['rol'] === 'vecino' && (int) $p['acepta_solicitudes'] === 1): ?>
       <a class="btn" href="<?= u('app/solicitudes/solicitud-crear.php') ?>?profesional=<?= $id ?>">Solicitar servicio</a>
     <?php elseif ($u && $u['rol'] === 'vecino'): ?>
