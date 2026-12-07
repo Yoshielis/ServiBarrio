@@ -1,0 +1,63 @@
+<mxfile host="app.diagrams.net" modified="2026-12-06T17:00:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="Arquitectura-Capas" name="Arquitectura-Capas">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="585" background="#FAF6F0" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t0" value="Arquitectura de Carpetas y Capas · ServiBarrio" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#3B2216;fontSize=18;fontFamily=Segoe UI;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="30" y="18" width="1100" height="34" as="geometry" /></mxCell>
+        <mxCell id="ar_app" value="app/ · presentación (vistas PHP)
+auth/ · login, registro, confirmar
+perfiles/ · cuenta, publicar, portafolio
+solicitudes/ · crear, bandeja, ascensos
+pagos/ · iniciar, simulado, liberar
+reclamos/ · abrir y consultar
+admin/ · panel, usuarios, ascensos
+paginas/ · inicio, miembros, legales" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#2D1B12;fontSize=11;fontFamily=Segoe UI;align=left;verticalAlign=middle;dashed=0;" vertex="1" parent="1"><mxGeometry x="40" y="75" width="320" height="200" as="geometry" /></mxCell>
+        <mxCell id="ar_core" value="core/ · lógica de negocio y API
+bootstrap.php · sesión y helpers
+src/Database.php · conexión PDO única
+src/Auth.php · sesión, CSRF y token API
+src/Validador.php · reglas de entrada
+src/Adjunto.php · subida segura de archivos
+src/Pago.php, Imagen.php, Contacto.php
+api/index.php · API REST v1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFE6DA;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#2D1B12;fontSize=11;fontFamily=Segoe UI;align=left;verticalAlign=middle;dashed=0;" vertex="1" parent="1"><mxGeometry x="410" y="75" width="340" height="200" as="geometry" /></mxCell>
+        <mxCell id="ar_res" value="resources/ · activos y parciales
+css/style.css · hoja de estilos única
+css/inicio.css, miembros.css
+js/api.js, buscar.js, inicio.js
+partials/ · nav, footer, lightbox, errores
+img/ · iconos SVG e integrantes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#2D1B12;fontSize=11;fontFamily=Segoe UI;align=left;verticalAlign=middle;dashed=0;" vertex="1" parent="1"><mxGeometry x="800" y="75" width="320" height="200" as="geometry" /></mxCell>
+        <mxCell id="ar_db" value="database/ · esquema y datos
+servibarrio.sql · esquema (17 tablas)
+migrations/ · cambios incrementales
+seeds/ · cuentas y datos demo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFE6DA;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#2D1B12;fontSize=11;fontFamily=Segoe UI;align=left;verticalAlign=middle;dashed=0;" vertex="1" parent="1"><mxGeometry x="40" y="315" width="320" height="120" as="geometry" /></mxCell>
+        <mxCell id="ar_sto" value="storage/ · archivos y cron
+uploads/portafolio/ · imágenes
+uploads/ascensos/ · documentos privados
+uploads/.htaccess · bloqueo acceso directo
+cron/liberar_automatico.php · tarea diaria" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#2D1B12;fontSize=11;fontFamily=Segoe UI;align=left;verticalAlign=middle;dashed=0;" vertex="1" parent="1"><mxGeometry x="410" y="315" width="340" height="120" as="geometry" /></mxCell>
+        <mxCell id="ar_cfg" value="config/ · entorno y credenciales
+config.php · configuración de BD y app
+Variables SERVIBARRIO_DB_*" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFE6DA;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#2D1B12;fontSize=11;fontFamily=Segoe UI;align=left;verticalAlign=middle;dashed=0;" vertex="1" parent="1"><mxGeometry x="800" y="315" width="320" height="120" as="geometry" /></mxCell>
+        <mxCell id="ae1" value="require bootstrap" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#6E5548;fontSize=11;fontFamily=Segoe UI;dashed=0;" edge="1" parent="1" source="ar_app" target="ar_core"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae2" value="renderiza" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#6E5548;fontSize=11;fontFamily=Segoe UI;dashed=1;" edge="1" parent="1" source="ar_app" target="ar_res"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae3" value="guarda archivos" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#6E5548;fontSize=11;fontFamily=Segoe UI;dashed=0;" edge="1" parent="1" source="ar_core" target="ar_sto"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae4" value="lee config" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#6E5548;fontSize=11;fontFamily=Segoe UI;dashed=0;" edge="1" parent="1" source="ar_core" target="ar_cfg"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae5" value="PDO / SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#6E5548;fontSize=11;fontFamily=Segoe UI;dashed=0;" edge="1" parent="1" source="ar_core" target="ar_db"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fl1" value="Navegador" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#2D1B12;fontSize=12;fontFamily=Segoe UI;align=center;verticalAlign=middle;dashed=0;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="480" width="155" height="48" as="geometry" /></mxCell>
+        <mxCell id="fl2" value="Apache + PHP 8.2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#2D1B12;fontSize=12;fontFamily=Segoe UI;align=center;verticalAlign=middle;dashed=0;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="225" y="480" width="155" height="48" as="geometry" /></mxCell>
+        <mxCell id="fl3" value="app/ página" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#2D1B12;fontSize=12;fontFamily=Segoe UI;align=center;verticalAlign=middle;dashed=0;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="410" y="480" width="155" height="48" as="geometry" /></mxCell>
+        <mxCell id="fl4" value="core/bootstrap" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#2D1B12;fontSize=12;fontFamily=Segoe UI;align=center;verticalAlign=middle;dashed=0;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="595" y="480" width="155" height="48" as="geometry" /></mxCell>
+        <mxCell id="fl5" value="core/src (PDO)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#2D1B12;fontSize=12;fontFamily=Segoe UI;align=center;verticalAlign=middle;dashed=0;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="780" y="480" width="155" height="48" as="geometry" /></mxCell>
+        <mxCell id="fl6" value="MySQL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#2D1B12;fontSize=12;fontFamily=Segoe UI;align=center;verticalAlign=middle;dashed=0;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="965" y="480" width="155" height="48" as="geometry" /></mxCell>
+        <mxCell id="fe0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#6E5548;fontSize=11;fontFamily=Segoe UI;dashed=0;" edge="1" parent="1" source="fl1" target="fl2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fe1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#6E5548;fontSize=11;fontFamily=Segoe UI;dashed=0;" edge="1" parent="1" source="fl2" target="fl3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fe2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#6E5548;fontSize=11;fontFamily=Segoe UI;dashed=0;" edge="1" parent="1" source="fl3" target="fl4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fe3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#6E5548;fontSize=11;fontFamily=Segoe UI;dashed=0;" edge="1" parent="1" source="fl4" target="fl5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fe4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4A2C1D;strokeWidth=1.5;fontColor=#6E5548;fontSize=11;fontFamily=Segoe UI;dashed=0;" edge="1" parent="1" source="fl5" target="fl6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fl_lbl" value="Recorrido de una petición típica (sin framework ni paso de compilación)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#6E5548;fontSize=12;fontFamily=Segoe UI;fontStyle=2;" vertex="1" parent="1"><mxGeometry x="40" y="538" width="1080" height="28" as="geometry" /></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

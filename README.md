@@ -43,9 +43,19 @@ Si ya tienes una base creada antes de este cambio, aplica `database/migrations/2
 ## Páginas principales
 
 - Landing pública: `app/paginas/inicio.php` (equipo en `app/paginas/miembros.php`, legales en `app/paginas/terminos.php` y `app/paginas/privacidad.php`).
+- Modelado: `docs/uwe.md` y `docs/diagramas/`.
 - Directorio y búsqueda: `index.php`.
 - Autenticación: `app/auth/`; perfiles: `app/perfiles/`; solicitudes: `app/solicitudes/`; pagos: `app/pagos/`; reclamos: `app/reclamos/`.
 - Panel administrativo: `app/admin/` (incluye moderación de reseñas en `app/admin/resenas.php`).
+
+## Documentación
+
+- `docs/uwe.md`: los cinco modelos UWE, sus diagramas y su correspondencia con el código.
+- `docs/api.md`: ruta, método, parámetros, autorización, ejemplos y errores de cada endpoint.
+- `docs/pruebas.md`: casos manuales con pasos, resultado esperado, resultado obtenido y evidencia.
+- `docs/trazabilidad.md`: matriz de los 22 requisitos funcionales.
+- `docs/diagramas/`: diagramas UWE editables (`.drawio`) y sus imágenes.
+- `docs/capturas/`: capturas de la aplicación en ejecución usadas como evidencia.
 
 ## Tareas programadas y moderación
 

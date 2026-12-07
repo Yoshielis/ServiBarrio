@@ -27,8 +27,12 @@ $esProf   = (int) $s['prof_uid'] === (int) $u['id'];
 $esAdmin  = $u['rol'] === 'admin';
 if (!$esVecino && !$esProf && !$esAdmin) { http_response_code(403); require __DIR__ . '/../../resources/partials/403.php'; exit; }
 
-$aviso = '';
-$error = '';
+$aviso = isset($_GET['liberado']) ? 'Pago liberado. La solicitud quedó completada.' : '';
+$error = match ($_GET['error'] ?? '') {
+    'reclamo' => 'Hay un reclamo abierto sobre este pago. El administrador debe resolverlo antes de liberar el dinero.',
+    'no-retenido' => 'No se pudo liberar el pago: la orden ya no está retenida o no existe.',
+    default => '',
+};
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
@@ -47,10 +51,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($accion === 'liberar' && $esVecino && $s['orden_id'] && $s['estado_pago'] === 'retenido') {
-        if (Pago::liberar((int) $s['orden_id'], (int) $u['id'])) {
+        if (Pago::tieneReclamoAbierto((int) $s['orden_id'])) {
+            $error = 'Hay un reclamo abierto sobre este pago. El administrador debe resolverlo antes de liberar el dinero.';
+        } elseif (Pago::liberar((int) $s['orden_id'], (int) $u['id'])) {
             $aviso = 'Pago liberado. La solicitud quedó completada.';
         } else {
-            $error = 'No se pudo liberar el pago. La orden ya no está retenida o no existe.';
+            $error = 'No se pudo liberar el pago: la orden ya no está retenida o no existe.';
         }
     }
 

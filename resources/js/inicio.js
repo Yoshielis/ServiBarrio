@@ -1,4 +1,7 @@
 (() => {
+  // Marca que el JS está activo; el CSS solo oculta lo animado si existe esta clase.
+  document.documentElement.classList.add('js');
+
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Revelado suave al hacer scroll.

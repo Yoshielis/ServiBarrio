@@ -3,8 +3,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../core/bootstrap.php';
 
 /**
- * Cuatro integrantes. No se inventan nombres, correos, cédulas ni fotos reales.
- * Reemplaza los datos POR DEFINIR y la imagen placeholder por foto real.
+ * Cuatro integrantes. Los datos que faltan quedan marcados como pendientes;
+ * no se inventan correos, cédulas ni fotos.
  */
 $miembros = [
     [
@@ -19,7 +19,7 @@ $miembros = [
         'bio' => 'Añade aquí tu presentación, formación, experiencia, enfoque de trabajo y responsabilidad en ServiBarrio.',
         'responsabilidades' => ['Análisis y alcance', 'UWE', 'Trazabilidad'],
         'contribucion' => 'Contribución por documentar: requisitos, casos de uso, evidencia, prueba.',
-        'evidencia' => ['docs/requisitos.md', 'docs/uwe', 'docs/trazabilidad.md'],
+        'evidencia' => ['docs/uwe.md', 'docs/diagramas', 'docs/trazabilidad.md'],
         'decisiones' => 'Por documentar.',
         'email' => '',
         'github' => '',
@@ -37,7 +37,7 @@ $miembros = [
         'bio' => 'Añade aquí tu presentación, formación, experiencia, enfoque de trabajo y responsabilidad en ServiBarrio.',
         'responsabilidades' => ['Backend PHP', 'PDO', 'Autenticación'],
         'contribucion' => 'Contribución por documentar: PHP, roles, sesiones, CSRF, API.',
-        'evidencia' => ['src/', 'api/', 'docs/api.md'],
+        'evidencia' => ['core/src', 'core/api/index.php', 'docs/api.md'],
         'decisiones' => 'Por documentar.',
         'email' => '',
         'github' => '',
@@ -45,21 +45,21 @@ $miembros = [
     ],
     [
         'id' => 3,
-        'nombre' => 'Integrante 3',
-        'rol' => 'Rol por definir',
-        'inicial' => 'I3',
+        'nombre' => 'Kahil Reyna',
+        'rol' => 'Backend PHP · ascensos y archivos',
+        'inicial' => 'KR',
         'color' => '#7a4f33',
-        'imagen' => 'resources/img/miembros/integrante-3.svg',
-        'alt' => 'Foto pendiente de Integrante 3',
-        'ubicacion' => 'Por definir',
-        'bio' => 'Añade aquí tu presentación, formación, experiencia, enfoque de trabajo y responsabilidad en ServiBarrio.',
-        'responsabilidades' => ['Frontend', 'CSS', 'UX accesible'],
-        'contribucion' => 'Contribución por documentar: interfaces, prototipos, accesibilidad, diseño.',
-        'evidencia' => ['inicio.php', 'css/', 'docs/prototipos'],
-        'decisiones' => 'Por documentar.',
+        'imagen' => 'resources/img/miembros/kahil-reyna.jpg',
+        'alt' => 'Kahil Reyna, integrante del equipo ServiBarrio',
+        'ubicacion' => 'Panamá',
+        'bio' => 'Integrante del equipo. Trabajé el ascenso de nivel con sus documentos, el bloqueo de inicio de sesión por intentos fallidos y las validaciones de correo y teléfono en la cuenta.',
+        'responsabilidades' => ['Backend PHP', 'Ascensos y archivos', 'Validaciones'],
+        'contribucion' => 'Implementé app/solicitudes/ascenso_solicitar.php, app/admin/ascenso_detalle.php, core/src/Adjunto.php y el bloqueo por intentos en app/auth/login.php.',
+        'evidencia' => ['app/solicitudes/ascenso_solicitar.php', 'app/admin/ascenso_detalle.php', 'core/src/Adjunto.php'],
+        'decisiones' => 'Separé la revisión del ascenso en una página de detalle para no duplicar la validación del nivel y para guardar el motivo del rechazo.',
         'email' => '',
         'github' => '',
-        'sustentacion' => 'Explicar navegación, móvil, computadora, accesibilidad.',
+        'sustentacion' => 'Explicar el flujo del ascenso (transacción, archivos y auditoría), el bloqueo de login y las pruebas 5 a 11.',
     ],
     [
         'id' => 4,
@@ -73,7 +73,7 @@ $miembros = [
         'bio' => 'Añade aquí tu presentación, formación, experiencia, enfoque de trabajo y responsabilidad en ServiBarrio.',
         'responsabilidades' => ['Base de datos', 'SQL', 'QA'],
         'contribucion' => 'Contribución por documentar: SQL, migraciones, seeds, pruebas, evidencia.',
-        'evidencia' => ['sql/', 'tests/', 'docs/pruebas.md'],
+        'evidencia' => ['database/servibarrio.sql', 'docs/pruebas.md', 'docs/diagramas/03-modelo-contenido-der.png'],
         'decisiones' => 'Por documentar.',
         'email' => '',
         'github' => '',

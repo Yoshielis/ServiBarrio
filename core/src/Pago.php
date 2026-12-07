@@ -56,6 +56,16 @@ final class Pago
         return Auth::baseUrl() . '/app/pagos/pago_simulado.php?orden=' . urlencode($o['referencia']);
     }
 
+    /** Indica si la orden tiene un reclamo que impide liberar el dinero. */
+    public static function tieneReclamoAbierto(int $ordenId): bool
+    {
+        $st = Database::get()->prepare(
+            'SELECT COUNT(*) FROM reclamos WHERE orden_id = ? AND estado IN (?, ?)'
+        );
+        $st->execute([$ordenId, 'abierto', 'en_revision']);
+        return (int) $st->fetchColumn() > 0;
+    }
+
     public static function liberar(int $ordenId, int $quienLibera): bool
     {
         $pdo = Database::get();

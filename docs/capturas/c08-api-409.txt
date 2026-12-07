@@ -1,0 +1,31 @@
+Salida real de las comprobaciones de la API (7 de diciembre de 2026).
+Base: http://localhost/Directorio-de-Servicios-Verificados-del-Barrio/core/api/v1
+
+$ curl -X POST .../auth -d '{"email":"vecina@demo.pa","password":"Demo1234"}'
+201 {"token":"<48 caracteres hex>","expira_en_horas":12}
+
+$ curl -X POST .../auth -d '{"email":"vecina@demo.pa","password":"mala"}'
+401 {"error":"Credenciales inválidas."}
+
+$ curl .../solicitudes          (sin encabezado Authorization)
+401 {"error":"Token requerido."}
+
+$ curl .../solicitudes -H "Authorization: Bearer <token>"
+200 {"data":[{"id":2,"estado":"aceptada","descripcion":"Revisar una fuga bajo el lavamanos
+de la cocina.","creado_en":"2026-12-07 03:59:09","profesional_id":1}, ...]}
+
+$ curl -X POST .../solicitudes -d '{"profesional_id":1,"descripcion":"corta"}'
+422 {"errores":{"descripcion":"Debe tener al menos 20 caracteres."}}
+
+$ curl -X POST .../solicitudes -d '{"profesional_id":1,"descripcion":"Solicitud creada
+desde la prueba automatizada de la API."}'
+201 {"data":{"id":3,"estado":"pendiente"}}
+
+$ curl -X DELETE .../solicitudes/2 -H "Authorization: Bearer <token>"
+409 {"error":"La solicitud tiene un pago retenido. Abre un reclamo o libera el pago."}
+
+$ curl .../profesionales/999
+404 {"error":"Profesional no encontrado."}
+
+$ curl -X PATCH .../solicitudes/2 -d '{"estado":"inventado"}'
+422 {"errores":{"estado":"Estado no válido."}}

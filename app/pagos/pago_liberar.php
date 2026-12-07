@@ -20,6 +20,10 @@ if (!$o || (int) $o['usuario_id'] !== (int) $u['id']) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
+    if (Pago::tieneReclamoAbierto($ordenId)) {
+        header('Location: ' . u('app/solicitudes/solicitud_detalle.php') . '?id=' . (int) $o['solicitud_id'] . '&error=reclamo');
+        exit;
+    }
     if (!Pago::liberar($ordenId, (int) $u['id'])) {
         header('Location: ' . u('app/solicitudes/solicitud_detalle.php') . '?id=' . (int) $o['solicitud_id'] . '&error=no-retenido');
         exit;
