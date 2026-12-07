@@ -10,7 +10,7 @@ $aviso = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $uid = (int) ($_POST['id'] ?? 0);
-    $accion = $_POST['accion'] ?? '';
+    $accion = postString('accion');
     if ($uid && $uid !== (int) $u['id']) {
         $existe = $pdo->prepare('SELECT id, rol FROM usuarios WHERE id = ?');
         $existe->execute([$uid]);
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
         } elseif ($accion === 'rol') {
-            $nuevoRol = $_POST['nuevo_rol'] ?? '';
+            $nuevoRol = postString('nuevo_rol');
             if (in_array($nuevoRol, ['vecino', 'profesional', 'admin'], true)
                 && $nuevoRol !== $objetivo['rol']) {
                 try {
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // Crea el perfil si no existe para que el usuario pueda completarlo.
                         $pdo->prepare(
                             "INSERT INTO profesionales (usuario_id, categoria_id, zona, descripcion, anios_experiencia, nivel, estado)
-                             VALUES (?, 1, 'Por definir', 'Perfil en construcción.', 0, 0, 'retirado')
+                             VALUES (?, NULL, 'Por definir', 'Perfil en construcción.', 0, 0, 'retirado')
                              ON DUPLICATE KEY UPDATE estado = 'retirado', acepta_solicitudes = 0"
                         )->execute([$uid]);
                     } else {
@@ -152,7 +152,7 @@ foreach ($pdo->query('SELECT rol, COUNT(*) AS total FROM usuarios GROUP BY rol')
         <td>
           <strong><?= htmlspecialchars($x['nombre']) ?></strong>
           <small>ID <?= (int) $x['id'] ?> · <?= htmlspecialchars($x['telefono'] ?? 'Sin teléfono') ?></small>
-          <small>Creado <?= htmlspecialchars(date('d/m/Y', strtotime($x['creado_en']))) ?></small>
+          <small>Creado <?= htmlspecialchars(hora_db((string) ($x['creado_en'] ?? ''), 'd/m/Y')) ?></small>
         </td>
         <td><?= htmlspecialchars($x['email']) ?></td>
         <td><?= htmlspecialchars($x['rol']) ?></td>

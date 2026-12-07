@@ -9,15 +9,17 @@ $pdo = Database::get();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $rid = (int) ($_POST['id'] ?? 0);
-    $accion = $_POST['accion'] ?? '';
+    $accion = postString('accion');
     if ($accion === 'editar') {
-        $motivo = trim($_POST['motivo'] ?? '');
-        if (mb_strlen($motivo) >= 30) {
-            $pdo->prepare('UPDATE reclamos SET motivo = ? WHERE id = ? AND usuario_id = ? AND estado IN (\'abierto\',\'en_revision\')')
+        $motivo = trim(postString('motivo'));
+        if (mb_strlen($motivo) >= 30 && mb_strlen($motivo) <= 2000) {
+            // Solo puede corregir si administración no ha empezado revisión.
+            $pdo->prepare('UPDATE reclamos SET motivo = ? WHERE id = ? AND usuario_id = ? AND estado = \'abierto\'')
                 ->execute([$motivo, $rid, $u['id']]);
         }
     } elseif ($accion === 'eliminar') {
-        $pdo->prepare('DELETE FROM reclamos WHERE id = ? AND usuario_id = ? AND estado IN (\'abierto\',\'en_revision\')')
+        // No se retira un reclamo que administración ya está revisando.
+        $pdo->prepare('DELETE FROM reclamos WHERE id = ? AND usuario_id = ? AND estado = \'abierto\'')
             ->execute([$rid, $u['id']]);
     }
     header('Location: ' . u('app/reclamos/mis-reclamos.php'));
@@ -70,7 +72,7 @@ function rh(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTE
           <td>#<?= (int)$r['id'] ?><br>$<?= number_format((float)$r['monto'],2) ?><br><?= rh($r['estado_pago']) ?></td>
           <td><a href="<?= u('app/solicitudes/solicitud_detalle.php') ?>?id=<?= (int)$r['solicitud_id'] ?>">Solicitud #<?= (int)$r['solicitud_id'] ?></a><br><?= rh($r['referencia']) ?><br><small><?= rh($r['solicitud']) ?></small></td>
           <td><?= rh($r['estado']) ?></td><td><?= nl2br(rh($r['motivo'])) ?></td>
-          <td><strong><?= rh($r['resolucion'] ?? 'Aún no hay resolución.') ?></strong></td><td><?= rh($r['creado_en']) ?></td>
+          <td><strong><?= rh($r['resolucion'] ?? 'Aún no hay resolución.') ?></strong></td><td><?= rh(hora_db((string) ($r['creado_en'] ?? ''), 'd/m/Y H:i')) ?></td>
         </tr>
       <?php endforeach; ?>
       </tbody>

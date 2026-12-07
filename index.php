@@ -16,7 +16,8 @@ $sql = 'SELECT p.id, u.nombre, c.nombre AS categoria, p.zona, p.descripcion,
           JOIN usuarios u     ON u.id = p.usuario_id
           JOIN categorias c   ON c.id = p.categoria_id
           LEFT JOIN resenas r ON r.profesional_id = p.id AND r.estado = \'publicada\'
-         WHERE p.estado = \'publicado\' AND u.activo = 1 AND u.email_confirmado = 1';
+         WHERE p.estado = \'publicado\' AND u.activo = 1 AND u.email_confirmado = 1
+           AND p.categoria_id IS NOT NULL AND c.activa = 1';
 $params = [];
 
 if ($q !== '') {

@@ -56,7 +56,7 @@ final class Pago
         return Auth::baseUrl() . '/app/pagos/pago_simulado.php?orden=' . urlencode($o['referencia']);
     }
 
-    public static function liberar(int $ordenId, int $quienLibera): bool
+    public static function liberar(int $ordenId, int $quienLibera, bool $resolviendoReclamo = false): bool
     {
         $pdo = Database::get();
         $ownsTransaction = !$pdo->inTransaction();
@@ -71,6 +71,21 @@ final class Pago
             if (!$o || $o['estado'] !== 'retenido') {
                 if ($ownsTransaction) { $pdo->rollBack(); }
                 return false;
+            }
+
+            // Un reclamo abierto/en revisión bloquea liberación por usuario y cron.
+            // El admin que resuelve el propio reclamo puede llamar con $resolviendoReclamo.
+            if (!$resolviendoReclamo) {
+                $stReclamo = $pdo->prepare(
+                    "SELECT id FROM reclamos
+                      WHERE orden_id = ? AND estado IN ('abierto', 'en_revision')
+                      LIMIT 1 FOR UPDATE"
+                );
+                $stReclamo->execute([$ordenId]);
+                if ($stReclamo->fetchColumn()) {
+                    if ($ownsTransaction) { $pdo->rollBack(); }
+                    return false;
+                }
             }
 
             $pdo->prepare('UPDATE ordenes_pago SET estado = ?, liberado_en = NOW() WHERE id = ?')
@@ -110,8 +125,18 @@ final class Pago
                 return false;
             }
 
+            $estadoAnterior = (string) $o['estado'];
             $pdo->prepare('UPDATE ordenes_pago SET estado = ? WHERE id = ?')->execute(['reembolsado', $ordenId]);
             self::movimiento($ordenId, 'reembolso', (float) $o['monto'], $motivo);
+
+            // Si ya se registró liberación + comisión, insertar compensaciones
+            // negativas; no borrar historial ni dejar dinero contado dos veces.
+            if ($estadoAnterior === 'liberado') {
+                self::movimiento($ordenId, 'liberacion', -(float) $o['monto'], 'Reversión de liberación por reembolso');
+                if ((float) $o['comision'] > 0) {
+                    self::movimiento($ordenId, 'comision', -(float) $o['comision'], 'Reversión de comisión por reembolso');
+                }
+            }
             if ($ownsTransaction) {
                 $pdo->commit();
             }
@@ -120,6 +145,60 @@ final class Pago
             if ($ownsTransaction && $pdo->inTransaction()) {
                 $pdo->rollBack();
             }
+            throw $e;
+        }
+    }
+
+    /** Cancela solicitud + orden + reembolso/cancelación de orden en una transacción. */
+    public static function cancelarSolicitud(int $solicitudId, string $motivo, bool $permitirCompletada = false): bool
+    {
+        $pdo = Database::get();
+        $ownsTransaction = !$pdo->inTransaction();
+        if ($ownsTransaction) { $pdo->beginTransaction(); }
+
+        try {
+            $st = $pdo->prepare(
+                'SELECT s.id, s.estado, o.id AS orden_id, o.estado AS estado_pago
+                   FROM solicitudes s
+                   LEFT JOIN ordenes_pago o ON o.solicitud_id = s.id
+                  WHERE s.id = ? FOR UPDATE'
+            );
+            $st->execute([$solicitudId]);
+            $s = $st->fetch();
+            if (!$s) {
+                if ($ownsTransaction) { $pdo->rollBack(); }
+                return false;
+            }
+
+            if ($s['estado'] === 'cancelada') {
+                if ($ownsTransaction) { $pdo->commit(); }
+                return true;
+            }
+            $estadosPermitidos = ['pendiente', 'aceptada'];
+            if ($permitirCompletada) $estadosPermitidos[] = 'completada';
+            if (!in_array($s['estado'], $estadosPermitidos, true)) {
+                if ($ownsTransaction) { $pdo->rollBack(); }
+                return false;
+            }
+
+            if ($s['orden_id'] !== null) {
+                $ordenId = (int) $s['orden_id'];
+                $estadoPago = (string) $s['estado_pago'];
+                if (in_array($estadoPago, ['retenido', 'liberado'], true)) {
+                    if (!self::reembolsar($ordenId, $motivo)) {
+                        throw new RuntimeException('No se pudo reembolsar la orden.');
+                    }
+                } elseif ($estadoPago === 'pendiente') {
+                    $pdo->prepare("UPDATE ordenes_pago SET estado = 'cancelado' WHERE id = ? AND estado = 'pendiente'")
+                        ->execute([$ordenId]);
+                }
+            }
+
+            $pdo->prepare('UPDATE solicitudes SET estado = ? WHERE id = ?')->execute(['cancelada', $solicitudId]);
+            if ($ownsTransaction) { $pdo->commit(); }
+            return true;
+        } catch (Throwable $e) {
+            if ($ownsTransaction && $pdo->inTransaction()) { $pdo->rollBack(); }
             throw $e;
         }
     }

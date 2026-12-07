@@ -109,10 +109,10 @@ final class Auth
         return $_SESSION['csrf'];
     }
 
-    public static function validarCsrf(?string $token): void
+    public static function validarCsrf(mixed $token): void
     {
         self::iniciar();
-        if (!$token || !hash_equals($_SESSION['csrf'] ?? '', $token)) {
+        if (!is_string($token) || $token === '' || !hash_equals($_SESSION['csrf'] ?? '', $token)) {
             http_response_code(419);
             exit('Sesión expirada. Recargue la página.');
         }

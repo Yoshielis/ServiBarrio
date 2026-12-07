@@ -4,8 +4,9 @@ require_once __DIR__ . '/../../core/bootstrap.php';
 Auth::iniciar();
 
 $error = '';
-$volver = $_GET['volver'] ?? $_POST['volver'] ?? u('index.php');
-$volver = str_replace(["\r", "\n", "\0"], '', (string) $volver);
+$volverInput = $_GET['volver'] ?? $_POST['volver'] ?? u('index.php');
+$volver = is_string($volverInput) ? $volverInput : u('index.php');
+$volver = trim(str_replace(["\r", "\n", "\0"], '', $volver));
 if ($volver === ''
     || str_starts_with($volver, '\\')
     || str_contains($volver, '\\')
@@ -16,8 +17,8 @@ if ($volver === ''
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
-    $email = trim($_POST['email'] ?? '');
-    $pass  = $_POST['password'] ?? '';
+    $email = trim(postString('email'));
+    $pass  = postString('password');
 
     $st = Database::get()->prepare('SELECT * FROM usuarios WHERE email = ? AND activo = 1');
     $st->execute([$email]);

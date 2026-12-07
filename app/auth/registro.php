@@ -9,21 +9,24 @@ $datos = ['nombre'=>'','email'=>'','telefono'=>'','rol'=>'vecino','categoria_id'
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $datos = [
-        'nombre'       => trim($_POST['nombre'] ?? ''),
-        'email'        => trim($_POST['email'] ?? ''),
-        'telefono'     => trim($_POST['telefono'] ?? ''),
-        'rol'          => $_POST['rol'] ?? 'vecino',
-        'categoria_id' => $_POST['categoria_id'] ?? '',
+        'nombre'       => trim(postString('nombre')),
+        'email'        => trim(postString('email')),
+        'telefono'     => trim(postString('telefono')),
+        'rol'          => postString('rol', 'vecino'),
+        'categoria_id' => postString('categoria_id'),
     ];
-    $pass  = $_POST['password'] ?? '';
-    $pass2 = $_POST['password2'] ?? '';
-    $mayor = isset($_POST['mayor_de_edad']);
-    $terminos = isset($_POST['terminos']);
+    $pass  = postString('password');
+    $pass2 = postString('password2');
+    $mayor = !empty($_POST['mayor_de_edad']);
+    $terminos = !empty($_POST['terminos']);
 
     $v = (new Validador())
         ->requerido('nombre', $datos['nombre'])->minimo('nombre', $datos['nombre'], 3)
+        ->maximo('nombre', $datos['nombre'], 120)
         ->requerido('email', $datos['email'])->email('email', $datos['email'])
+        ->maximo('email', $datos['email'], 150)
         ->requerido('telefono', $datos['telefono'])
+        ->maximo('telefono', $datos['telefono'], 25)
         ->enLista('rol', $datos['rol'], ['vecino','profesional']);
 
     if (strlen($pass) < 8) $errores['password'] = 'Mínimo 8 caracteres.';
@@ -74,17 +77,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw $e;
                 }
             }
-            $uid = (int) $pdo->lastInsertId();
 
-            if ($datos['rol'] === 'profesional') {
-                $catId = (int) $datos['categoria_id'];
-                $pdo->prepare(
-                    'INSERT INTO profesionales (usuario_id, categoria_id, zona, descripcion, anios_experiencia, nivel, estado)
-                     VALUES (?, ?, ?, ?, 0, 0, ?)'
-                )->execute([$uid, $catId, 'Por definir', 'Perfil en construcción.', 'retirado']);
+            if (!$errores) {
+                $uid = (int) $pdo->lastInsertId();
+
+                if ($datos['rol'] === 'profesional') {
+                    $catId = (int) $datos['categoria_id'];
+                    $pdo->prepare(
+                        'INSERT INTO profesionales (usuario_id, categoria_id, zona, descripcion, anios_experiencia, nivel, estado)
+                         VALUES (?, ?, ?, ?, 0, 0, ?)'
+                    )->execute([$uid, $catId, 'Por definir', 'Perfil en construcción.', 'retirado']);
+                }
+                header('Location: ' . u('app/auth/confirmar.php') . '?pendiente=1&token=' . urlencode($token));
+                exit;
             }
-            header('Location: ' . u('app/auth/confirmar.php') . '?pendiente=1&token=' . urlencode($token));
-            exit;
         }
     }
 }
@@ -122,17 +128,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <div class="registration-fields">
       <label>Nombre completo
-        <input name="nombre" value="<?= htmlspecialchars($datos['nombre']) ?>" autocomplete="name" required>
+        <input name="nombre" value="<?= htmlspecialchars($datos['nombre']) ?>" autocomplete="name" required maxlength="120">
         <?php if (isset($errores['nombre'])): ?><em class="error"><?= $errores['nombre'] ?></em><?php endif; ?>
       </label>
 
       <label>Correo electrónico
-        <input type="email" name="email" value="<?= htmlspecialchars($datos['email']) ?>" autocomplete="email" required>
+        <input type="email" name="email" value="<?= htmlspecialchars($datos['email']) ?>" autocomplete="email" required maxlength="150">
         <?php if (isset($errores['email'])): ?><em class="error"><?= $errores['email'] ?></em><?php endif; ?>
       </label>
 
       <label>Teléfono
-        <input type="tel" name="telefono" value="<?= htmlspecialchars($datos['telefono']) ?>" autocomplete="tel" required>
+        <input type="tel" name="telefono" value="<?= htmlspecialchars($datos['telefono']) ?>" autocomplete="tel" required maxlength="25">
         <?php if (isset($errores['telefono'])): ?><em class="error"><?= $errores['telefono'] ?></em><?php endif; ?>
       </label>
 
@@ -208,13 +214,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <div class="registration-consents">
       <label class="check">
-        <input type="checkbox" name="mayor_de_edad" <?= isset($_POST['mayor_de_edad'])?'checked':'' ?>>
+        <input type="checkbox" name="mayor_de_edad" <?= !empty($_POST['mayor_de_edad'])?'checked':'' ?>>
         <span>Confirmo que soy mayor de edad</span>
         <?php if (isset($errores['mayor_de_edad'])): ?><em class="error"><?= $errores['mayor_de_edad'] ?></em><?php endif; ?>
       </label>
 
       <label class="check">
-        <input type="checkbox" name="terminos" <?= isset($_POST['terminos'])?'checked':'' ?>>
+        <input type="checkbox" name="terminos" <?= !empty($_POST['terminos'])?'checked':'' ?>>
         <span>Acepto los <a href="<?= u('app/paginas/terminos.php') ?>" target="_blank">términos</a> y la <a href="<?= u('app/paginas/privacidad.php') ?>" target="_blank">política de privacidad</a></span>
         <?php if (isset($errores['terminos'])): ?><em class="error"><?= $errores['terminos'] ?></em><?php endif; ?>
       </label>

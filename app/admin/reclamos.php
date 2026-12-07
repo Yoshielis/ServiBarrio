@@ -11,8 +11,8 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $rid = (int) ($_POST['id'] ?? 0);
-    $decision = $_POST['decision'] ?? '';
-    $resolucion = trim($_POST['resolucion'] ?? '');
+    $decision = postString('decision');
+    $resolucion = trim(postString('resolucion'));
 
     $st = $pdo->prepare(
         'SELECT * FROM reclamos
@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pdo->prepare('UPDATE reclamos SET estado = ?, resolucion = ? WHERE id = ?')
                     ->execute(['resuelto', $resolucion, $rid]);
             } elseif ($decision === 'liberar') {
-                if (!Pago::liberar((int) $r['orden_id'], (int) $u['id'])) {
+                if (!Pago::liberar((int) $r['orden_id'], (int) $u['id'], true)) {
                     throw new RuntimeException('La orden no está retenida; no se puede liberar el pago.');
                 }
                 $pdo->prepare('UPDATE reclamos SET estado = ?, resolucion = ? WHERE id = ?')

@@ -16,7 +16,7 @@ $aviso = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $nivel = (int) ($_POST['nivel_solicitado'] ?? 0);
-    $just  = trim($_POST['justificacion'] ?? '');
+    $just  = trim(postString('justificacion'));
 
     if ($nivel <= (int) $prof['nivel'] || $nivel > 4) $errores['nivel_solicitado'] = 'Elige un nivel mayor al actual.';
     $v = (new Validador())->requerido('justificacion', $just)->minimo('justificacion', $just, 40);
@@ -83,7 +83,7 @@ $niveles = [1=>'Principiante',2=>'Estudiante',3=>'Técnico verificado',4=>'Espec
         <td><?= (int) $h['nivel_solicitado'] ?></td>
         <td><?= htmlspecialchars($h['estado']) ?></td>
         <td><?= htmlspecialchars((string) $h['nota_admin']) ?></td>
-        <td><?= htmlspecialchars($h['creado_en']) ?></td>
+        <td><?= htmlspecialchars(hora_db((string) ($h['creado_en'] ?? ''), 'd/m/Y H:i')) ?></td>
       </tr>
     <?php endforeach; ?>
     </tbody>

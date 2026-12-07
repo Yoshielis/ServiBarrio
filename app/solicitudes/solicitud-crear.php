@@ -19,6 +19,7 @@ $st = $pdo->prepare(
        JOIN categorias c ON c.id = p.categoria_id
       WHERE p.id = ? AND p.estado = \'publicado\'
         AND p.acepta_solicitudes = 1
+        AND p.categoria_id IS NOT NULL AND c.activa = 1
         AND u.activo = 1 AND u.email_confirmado = 1'
 );
 $st->execute([$pid]);
@@ -33,19 +34,25 @@ if (!$prof) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
 
-    $descripcion = trim($_POST['descripcion'] ?? '');
-    $direccion   = trim($_POST['direccion'] ?? '');
-    $fecha       = trim($_POST['fecha'] ?? '');
-    $metodo      = $_POST['metodo'] ?? 'efectivo';
+    $descripcion = trim(postString('descripcion'));
+    $direccion   = trim(postString('direccion'));
+    $fecha       = trim(postString('fecha'));
+    $metodo      = postString('metodo', 'efectivo');
 
     $v = (new Validador())
         ->requerido('descripcion', $descripcion)
         ->minimo('descripcion', $descripcion, 20)
         ->requerido('direccion', $direccion)
-        ->minimo('direccion', $direccion, 8);
+        ->minimo('direccion', $direccion, 8)
+        ->maximo('direccion', $direccion, 255);
 
-    if ($fecha === '' || strtotime($fecha) < strtotime('today')) {
-        $v->agregar('fecha', 'Elige una fecha de hoy en adelante.');
+    $fechaValida = preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha) === 1;
+    if ($fechaValida) {
+        [$anio, $mes, $dia] = array_map('intval', explode('-', $fecha));
+        $fechaValida = checkdate($mes, $dia, $anio);
+    }
+    if (!$fechaValida || $fecha < date('Y-m-d')) {
+        $v->agregar('fecha', 'Elige una fecha válida de hoy en adelante.');
     }
     if (!in_array($metodo, ['efectivo', 'tarjeta', 'yappy'], true)) {
         $v->agregar('metodo', 'Método de pago no válido.');
@@ -111,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <label>Dirección donde se hará el trabajo
-      <input name="direccion" required value="<?= htmlspecialchars($_POST['direccion'] ?? '') ?>">
+      <input name="direccion" required value="<?= htmlspecialchars($_POST['direccion'] ?? '') ?>" maxlength="255">
     </label>
     <?php if (isset($errores['direccion'])): ?>
       <p class="error"><?= htmlspecialchars($errores['direccion']) ?></p>

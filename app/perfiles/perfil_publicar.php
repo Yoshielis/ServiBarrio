@@ -16,14 +16,15 @@ $errores = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
-    $zona  = trim($_POST['zona'] ?? '');
-    $desc  = trim($_POST['descripcion'] ?? '');
+    $zona  = trim(postString('zona'));
+    $desc  = trim(postString('descripcion'));
     $cat   = (int) ($_POST['categoria_id'] ?? 0);
     $anios = (int) ($_POST['anios_experiencia'] ?? 0);
-    $acepta = isset($_POST['acepta_solicitudes']) ? 1 : 0;
+    $acepta = !empty($_POST['acepta_solicitudes']) ? 1 : 0;
 
     $v = (new Validador())
         ->requerido('zona', $zona)
+        ->maximo('zona', $zona, 120)
         ->requerido('descripcion', $desc)->minimo('descripcion', $desc, 40);
     if ($anios < 0 || $anios > 60) $errores['anios_experiencia'] = 'Valor fuera de rango.';
     $ids = array_column($categorias, 'id');

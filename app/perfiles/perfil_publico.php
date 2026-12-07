@@ -13,6 +13,7 @@ try {
            JOIN usuarios u   ON u.id = p.usuario_id
            JOIN categorias c ON c.id = p.categoria_id
           WHERE p.id = ? AND p.estado = \'publicado\' AND u.activo = 1 AND u.email_confirmado = 1
+                AND p.categoria_id IS NOT NULL AND c.activa = 1
           LIMIT 1'
     );
     $st->execute([$id]);
@@ -24,6 +25,7 @@ try {
                JOIN usuarios u   ON u.id = p.usuario_id
                JOIN categorias c ON c.id = p.categoria_id
               WHERE p.id = ? AND p.estado = \'publicado\' AND u.activo = 1 AND u.email_confirmado = 1
+                AND p.categoria_id IS NOT NULL AND c.activa = 1
               LIMIT 1'
         );
         $st->execute([$id]);
@@ -184,7 +186,7 @@ $u       = Auth::usuario();
                    alt="<?= e($r['texto_alt'] ?? 'Imagen de la reseña') ?>" loading="lazy">
             </a>
           <?php endif; ?>
-          <div class="pie"><span><?= e(date('d/m/Y', strtotime($r['creado_en']))) ?></span></div>
+          <div class="pie"><span><?= e(hora_db((string) ($r['creado_en'] ?? ''), 'd/m/Y')) ?></span></div>
         </li>
       <?php endforeach; ?>
     </ul>

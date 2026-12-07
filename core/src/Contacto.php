@@ -6,6 +6,10 @@ final class Contacto
     public static function solicitarCambio(int $uid, string $campo, string $valor): string
     {
         $pdo = Database::get();
+        $maxLongitud = $campo === 'email' ? 150 : 25;
+        if ($valor === '' || mb_strlen($valor) > $maxLongitud) {
+            throw new InvalidArgumentException('Longitud no válida para el cambio de contacto.');
+        }
         $codigo = (string) random_int(100000, 999999);
         $pdo->beginTransaction();
         try {

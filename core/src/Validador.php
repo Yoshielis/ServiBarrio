@@ -15,17 +15,27 @@ final class Validador
     }
 
 
-    public function minimo(string $campo, string $valor, int $n): self
+    public function minimo(string $campo, mixed $valor, int $n): self
     {
+        $valor = is_string($valor) ? $valor : '';
         if (mb_strlen(trim($valor)) < $n) {
             $this->errores[$campo] = "Debe tener al menos {$n} caracteres.";
         }
         return $this;
     }
 
-    public function email(string $campo, string $valor): self
+    public function maximo(string $campo, mixed $valor, int $n): self
     {
-        if (!filter_var($valor, FILTER_VALIDATE_EMAIL)) {
+        $valor = is_string($valor) ? $valor : '';
+        if (mb_strlen(trim($valor)) > $n) {
+            $this->errores[$campo] = "No puede superar {$n} caracteres.";
+        }
+        return $this;
+    }
+
+    public function email(string $campo, mixed $valor): self
+    {
+        if (!is_string($valor) || !filter_var($valor, FILTER_VALIDATE_EMAIL)) {
             $this->errores[$campo] = 'Correo electrónico inválido.';
         }
         return $this;
