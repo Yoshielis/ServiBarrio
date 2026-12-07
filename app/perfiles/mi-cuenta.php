@@ -64,6 +64,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    if ($accion === 'imagen_perfil') {
+        $imagenUrl = trim((string) ($_POST['imagen_url'] ?? ''));
+        $textoAlt = trim((string) ($_POST['texto_alt'] ?? ''));
+        $imagenSubida = null;
+
+        try {
+            if (isset($_FILES['imagen'])) {
+                $imagenSubida = Imagen::guardar($_FILES['imagen'], 'perfiles');
+            }
+        } catch (RuntimeException $e) {
+            $errores['imagen'] = $e->getMessage();
+        }
+
+        $imagenUrlNormalizada = Imagen::normalizar($imagenUrl);
+        if ($imagenUrl !== '' && $imagenUrlNormalizada === null && !isset($errores['imagen'])) {
+            $errores['imagen'] = 'La URL de imagen no es válida.';
+        }
+
+        if (!$errores) {
+            $imagen = $imagenSubida ?? $imagenUrlNormalizada;
+            if ($imagen === null) {
+                $errores['imagen'] = 'Selecciona una imagen o indica una URL https.';
+            } else {
+                if ($textoAlt === '') $textoAlt = (string) $u['nombre'];
+                $pdo->prepare('UPDATE usuarios SET imagen = ?, texto_alt = ? WHERE id = ?')
+                    ->execute([$imagen, mb_substr($textoAlt, 0, 160), $u['id']]);
+                Contacto::auditar((int) $u['id'], 'cambio_imagen_perfil');
+                $mensajes[] = 'Imagen de perfil actualizada.';
+            }
+        }
+    }
+
+    if ($accion === 'quitar_imagen_perfil') {
+        $pdo->prepare('UPDATE usuarios SET imagen = NULL, texto_alt = NULL WHERE id = ?')->execute([$u['id']]);
+        Contacto::auditar((int) $u['id'], 'quitar_imagen_perfil');
+        $mensajes[] = 'Imagen de perfil eliminada.';
+    }
+
     if ($accion === 'password') {
         $actual = $_POST['actual'] ?? '';
         $nueva  = $_POST['nueva'] ?? '';
@@ -84,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$st = $pdo->prepare('SELECT nombre, email, telefono, rol, creado_en FROM usuarios WHERE id = ?');
+$st = $pdo->prepare('SELECT nombre, email, telefono, rol, creado_en, imagen, texto_alt FROM usuarios WHERE id = ?');
 $st->execute([$u['id']]);
 $perfil = $st->fetch();
 $pendiente = Contacto::pendiente((int) $u['id']);
@@ -106,36 +144,18 @@ $historial = $st->fetchAll();
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body>
-<?php if ($perfil['rol'] === 'profesional'): ?>
-  <?php require __DIR__ . '/../../resources/partials/nav_profesional.php'; ?>
-<?php elseif ($perfil['rol'] === 'admin'): ?>
-  <?php require __DIR__ . '/../../resources/partials/nav_admin.php'; ?>
-<?php else: ?>
-<header class="cabecera header-mi-cuenta header-role" data-role="<?= htmlspecialchars($perfil['rol'], ENT_QUOTES, 'UTF-8') ?>">
-  <a class="marca" href="<?= $perfil['rol'] === 'admin' ? u('app/admin/index.php') : u('app/paginas/inicio.php') ?>">
-    <img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44" loading="eager" decoding="async">
-    <span>ServiBarrio</span><small class="role-badge"><?= htmlspecialchars(ucfirst($perfil['rol']), ENT_QUOTES, 'UTF-8') ?></small>
-  </a>
-  <div class="header-acciones">
-    <?php require __DIR__ . '/../../resources/partials/back.php'; ?>
-  <details class="nav-menu">
-    <summary aria-label="Abrir menú"><span class="menu-icon" aria-hidden="true"></span><span>Menú</span></summary>
-    <nav class="nav-publica" aria-label="Mi cuenta">
-      <a href="<?= u('index.php') ?>">Buscar</a>
-      <a href="<?= u('app/solicitudes/mis-solicitudes.php') ?>">Mis solicitudes</a>
-      <a href="<?= u('app/reclamos/mis-reclamos.php') ?>">Mis reclamos</a>
-      <a class="btn-logout" href="<?= u('app/auth/logout.php') ?>">Cerrar sesión</a>
-    </nav>
-  </details>
-  </div>
-</header>
-<?php endif; ?>
+<?php require __DIR__ . '/../../resources/partials/nav_role.php'; ?>
 
 <main class="cuenta">
 
   <section class="perfil-cabecera">
-    <div class="avatar" aria-hidden="true">
-      <?= htmlspecialchars(mb_strtoupper(mb_substr($perfil['nombre'], 0, 1))) ?>
+    <div class="avatar avatar-imagen" aria-hidden="true">
+      <?php if (!empty($perfil['imagen'])): ?>
+        <img src="<?= htmlspecialchars(Imagen::url((string) $perfil['imagen']), ENT_QUOTES, 'UTF-8') ?>"
+             alt="<?= htmlspecialchars((string) ($perfil['texto_alt'] ?: $perfil['nombre']), ENT_QUOTES, 'UTF-8') ?>">
+      <?php else: ?>
+        <?= htmlspecialchars(mb_strtoupper(mb_substr($perfil['nombre'], 0, 1))) ?>
+      <?php endif; ?>
     </div>
     <div class="perfil-datos">
       <h1><?= htmlspecialchars($perfil['nombre']) ?></h1>
@@ -168,20 +188,121 @@ $historial = $st->fetchAll();
     </div>
   <?php endif; ?>
 
-  <section id="mi-perfil" class="tarjeta" aria-labelledby="mi-perfil-title">
-    <h2 id="mi-perfil-title">Mi perfil</h2>
-    <p class="tarjeta-nota">Nombre, rol, contacto y acceso a tu información. Las opciones de cambio están dentro de Configuración.</p>
-  </section>
+
 
   <details id="configuracion" class="tarjeta tarjeta-ancha profile-config">
     <summary aria-label="Abrir configuración">
       <svg class="config-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.05.05-2 2-.05-.05A1.7 1.7 0 0 0 15.9 18l-.14.8h-.42l-.14-.8a1.7 1.7 0 0 0-1.84-1.25l-.05.05-2-2 .05-.05A1.7 1.7 0 0 0 10 15l-.8-.14v-.42l.8-.14a1.7 1.7 0 0 0 1.25-1.84l-.05-.05 2-2 .05.05A1.7 1.7 0 0 0 14 9l.14-.8h.42l.14.8a1.7 1.7 0 0 0 1.84 1.25l.05-.05 2 2-.05.05A1.7 1.7 0 0 0 18.6 13l.8.14v.42l-.8.14Z"/></svg>
-      <span>Configuración</span><small>Datos, contraseña, correo, teléfono, privacidad</small>
+      <span>Configuración</span><small>Foto, contraseña, datos y seguridad</small>
     </summary>
-    <p class="tarjeta-nota">Las opciones de cambio solo aparecen si abres Configuración. <a href="<?= u('app/paginas/privacidad.php') ?>">Privacidad</a> · <a href="<?= u('app/paginas/terminos.php') ?>">Términos</a></p>
+    
 
     <section class="tarjeta">
       <h2>Contraseña</h2>
+      <p class="tarjeta-nota">Mínimo 8 caracteres. Se guarda cifrada.</p>
+      <form method="post" class="formulario">
+        <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+        <input type="hidden" name="accion" value="password">
+        <div class="password-form-field">
+          <label for="cuenta-password-actual">Contraseña actual</label>
+          <div class="password-field">
+            <input id="cuenta-password-actual" type="password" name="actual" autocomplete="current-password" required>
+            <button type="button" class="password-toggle" data-password-toggle aria-controls="cuenta-password-actual"
+                    aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+              <svg class="password-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <g data-eye-open>
+                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </g>
+                <g data-eye-hidden hidden>
+                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="m3 3 18 18"/>
+                </g>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="password-form-field">
+          <label for="cuenta-password-nueva">Nueva contraseña</label>
+          <div class="password-field">
+            <input id="cuenta-password-nueva" type="password" name="nueva" autocomplete="new-password" required>
+            <button type="button" class="password-toggle" data-password-toggle aria-controls="cuenta-password-nueva"
+                    aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+              <svg class="password-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <g data-eye-open>
+                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5-6.75-9.75-6.75S2.25 12 2.25 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </g>
+                <g data-eye-hidden hidden>
+                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5-6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="m3 3 18 18"/>
+                </g>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="password-form-field">
+          <label for="cuenta-password-repetir">Repetir nueva</label>
+          <div class="password-field">
+            <input id="cuenta-password-repetir" type="password" name="nueva2" autocomplete="new-password" required>
+            <button type="button" class="password-toggle" data-password-toggle aria-controls="cuenta-password-repetir"
+                    aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+              <svg class="password-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <g data-eye-open>
+                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5-6.75-9.75-6.75S2.25 12 2.25 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </g>
+                <g data-eye-hidden hidden>
+                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5-6.75-9.75-6.75S2.25 12 2.25 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="m3 3 18 18"/>
+                </g>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn">Cambiar contraseña</button>
+      </form>
+    </section>
+    <div class="config-opciones">
+      <details id="mi-perfil" class="config-opcion profile-image-card" name="config-perfil">
+        <summary>Editar foto de perfil</summary>
+        <div class="config-opcion-cuerpo">
+    <p class="tarjeta-nota">Edita tus datos, cambia tu imagen o añade fotos. JPG, PNG, WebP o GIF, máximo 5 MB; también admite URL https.</p>
+
+    <form method="post" enctype="multipart/form-data" class="formulario profile-image-form">
+      <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+      <input type="hidden" name="accion" value="imagen_perfil">
+      <label>
+        <span>Subir nueva imagen de perfil</span>
+        <input type="file" name="imagen" accept="image/jpeg,image/png,image/webp,image/gif">
+      </label>
+      <label>
+        <span>O URL https de la imagen</span>
+        <input type="url" name="imagen_url" placeholder="https://...">
+      </label>
+      <label>
+        <span>Texto alternativo</span>
+        <input name="texto_alt" maxlength="160" value="<?= htmlspecialchars((string) ($perfil['texto_alt'] ?: $perfil['nombre']), ENT_QUOTES, 'UTF-8') ?>">
+      </label>
+      <button class="btn">Guardar imagen</button>
+    </form>
+
+    <?php if (!empty($perfil['imagen'])): ?>
+      <form method="post" class="formulario-inline" onsubmit="return confirm('¿Quitar tu imagen de perfil?');">
+        <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+        <input type="hidden" name="accion" value="quitar_imagen_perfil">
+        <button class="btn secundario">Quitar imagen</button>
+      </form>
+    <?php endif; ?>
+        </div>
+      </details>
+
+      <details class="config-opcion" name="config-perfil">
+        <summary>Editar contraseña</summary>
+        <div class="config-opcion-cuerpo">
       <p class="tarjeta-nota">Mínimo 8 caracteres. Se guarda cifrada.</p>
       <form method="post" class="formulario">
         <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
@@ -238,7 +359,7 @@ $historial = $st->fetchAll();
                   <circle cx="12" cy="12" r="3"/>
                 </g>
                 <g data-eye-hidden hidden>
-                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12 21.75 12 21.75 12Z"/>
+                  <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12s-3.5 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
                   <circle cx="12" cy="12" r="3"/>
                   <path d="m3 3 18 18"/>
                 </g>
@@ -248,8 +369,10 @@ $historial = $st->fetchAll();
         </div>
         <button class="btn">Cambiar contraseña</button>
       </form>
-    </section>
-    <div class="config-opciones">
+        </div>
+      </details>
+
+      
 
       <details class="config-opcion" name="config-perfil">
         <summary>Datos básicos</summary>

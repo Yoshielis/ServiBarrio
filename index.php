@@ -124,12 +124,14 @@ function servibarrio_terminos_busqueda(string $q): array
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ServiBarrio · Servicios de confianza en tu comunidad</title>
   <meta name="description" content="Directorio de servicios de barrio en Panamá. Encuentra electricistas, plomeros, clases y más, con niveles de verificación claros.">
+  <link rel="icon" href="<?= u('favicon.ico') ?>">
+
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body class="home">
 
-<?php if ($esProfesional): ?>
-  <?php require __DIR__ . '/resources/partials/nav_profesional.php'; ?>
+<?php if ($u): ?>
+  <?php require __DIR__ . '/resources/partials/nav_role.php'; ?>
 <?php else: ?>
 <header class="header-index header-role" data-role="index">
   <a class="marca" href="<?= u('app/paginas/inicio.php') ?>">
@@ -177,6 +179,8 @@ function servibarrio_terminos_busqueda(string $q): array
     <p>Electricistas, plomeros, clases y más. Cada perfil muestra qué tanto hemos comprobado.</p>
   </section>
 
+  <details class="form-disclosure search-disclosure">
+  <summary class="btn mini">Buscar / Filtrar</summary>
   <form class="busqueda" method="get" action="<?= u('index.php') ?>" role="search">
     <div>
       <label for="q">¿Qué necesitas?</label>
@@ -203,8 +207,9 @@ function servibarrio_terminos_busqueda(string $q): array
         <option value="3" <?= $nivel === '3' ? 'selected' : '' ?>>Verificados</option>
       </select>
     </div>
-    <button class="btn" type="submit">Buscar</button>
-  </form>
+      <button class="btn" type="submit">Buscar</button>
+    </form>
+  </details>
 
   <section class="resultados">
     <p class="meta" style="color:var(--gris);font-size:.9rem;margin-bottom:.75rem">

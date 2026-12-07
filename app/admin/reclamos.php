@@ -96,14 +96,17 @@ $reclamos = $st->fetchAll();
            $<?= number_format((float) ($r['monto'] ?? 0), 2) ?> ·
            pago <?= htmlspecialchars((string) ($r['estado_pago'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></p>
         <p><?= nl2br(htmlspecialchars((string) $r['motivo'], ENT_QUOTES, 'UTF-8')) ?></p>
-        <form method="post">
-          <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
-          <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
-          <label>Resolución <textarea name="resolucion" rows="3" required></textarea></label>
-          <button class="btn" name="decision" value="reembolsar">Reembolsar al vecino</button>
-          <button class="btn" name="decision" value="liberar">Liberar pago al profesional</button>
-          <button class="btn secundario" name="decision" value="revision">Marcar en revisión</button>
-        </form>
+        <details class="form-disclosure">
+          <summary class="btn mini">Revisar reclamo</summary>
+          <form method="post">
+            <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+            <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
+            <label>Resolución <textarea name="resolucion" rows="3" required></textarea></label>
+            <button class="btn" name="decision" value="reembolsar">Reembolsar al vecino</button>
+            <button class="btn" name="decision" value="liberar">Liberar pago al profesional</button>
+            <button class="btn secundario" name="decision" value="revision">Marcar en revisión</button>
+          </form>
+        </details>
       </article>
     <?php endforeach; ?>
   <?php endif; ?>

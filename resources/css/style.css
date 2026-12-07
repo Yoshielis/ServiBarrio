@@ -125,8 +125,8 @@ p  { margin: 0 0 .9rem; }
 .btn.pequeno { padding: .4rem .85rem; font-size: .85rem; border-radius: 8px; }
 .btn.secundario { background: var(--blanco); color: var(--choco-oscuro); border-color: var(--arena-borde); }
 .btn.secundario:hover { background: var(--arena); border-color: var(--choco-medio); color: var(--choco-oscuro); }
-.btn.peligro { background: var(--rojo); border-color: var(--rojo); }
-.btn.peligro:hover { background: #862718; border-color: #862718; }
+.btn.peligro { background: var(--rojo) !important; border-color: var(--rojo) !important; }
+.btn.peligro:hover { background: #862718 !important; border-color: #862718 !important; }
 .btn.bloque { display: block; width: 100%; }
 
 /* ---------- Hero ---------- */
@@ -392,6 +392,7 @@ footer a:hover { color: var(--choco-oscuro); text-decoration: underline; }
 }
 
 .avatar {
+  overflow: hidden;
   flex: 0 0 72px;
   width: 72px;
   height: 72px;
@@ -403,6 +404,29 @@ footer a:hover { color: var(--choco-oscuro); text-decoration: underline; }
   color: #fff;
   background: linear-gradient(135deg, #a16207, #7c2d12);
   box-shadow: 0 6px 16px rgba(124, 45, 18, .22);
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-image-form { margin-top: 1rem; }
+
+.profile-extra-disclosure { display: block !important; }
+.profile-extra-disclosure .profile-extra-content { margin-top: 1rem; }
+.profile-extra-disclosure .profile-image-form { margin-top: 1rem; }
+
+.professional-profile-image {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: .75rem;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 14px rgba(74, 44, 26, .18);
 }
 
 .perfil-datos h1 {
@@ -731,6 +755,7 @@ button:hover, .btn:hover { background: var(--sb-primary-dark) !important; border
 .vacio { background: #faf6ef !important; border: 1px dashed var(--sb-border) !important; border-radius: var(--sb-radius) !important; padding: 1rem !important; color: var(--sb-muted) !important; }
 
 .tabla, table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--sb-radius); overflow: hidden; }
+.tabla:has(.service-edit[open]) { overflow: visible !important; }
 .tabla th, .tabla td, table th, table td { border-bottom: 1px solid var(--sb-border); padding: .75rem; text-align: left; vertical-align: top; }
 .tabla th, table th { background: #faf6ef; color: var(--sb-muted); font-size: .85rem; }
 .tabla tr:last-child td, table tr:last-child td { border-bottom: 0; }
@@ -1284,6 +1309,59 @@ header > .nav-publica, .header-role > .nav-publica, .landing-nav > nav { display
   .resena-admin-actions .btn { width: 100%; }
 }
 
+/* Formularios pequeños: aparecen solo al pulsar su botón */
+.form-disclosure { margin: .75rem 0; }
+.form-disclosure > summary {
+  list-style: none;
+  display: inline-flex !important;
+  align-items: center;
+  gap: .35rem;
+}
+.form-disclosure > summary::-webkit-details-marker { display: none; }
+.form-disclosure > summary::marker { content: ''; }
+.form-disclosure > summary::after { content: ' ▾'; }
+.form-disclosure[open] > summary::after { content: ' ▴'; }
+.form-disclosure > form { margin-top: .65rem; }
+
+/* Edición por servicio, oculta hasta pulsar Editar */
+.service-edit { display: inline-block; margin-top: 0; }
+.service-edit > summary {
+  display: inline-flex !important;
+  align-items: center;
+  list-style: none;
+}
+.service-edit { position: relative; z-index: 5; }
+.service-edit[open] { z-index: 35; }
+.service-edit > summary::-webkit-details-marker { display: none; }
+.service-edit > summary::marker { content: ''; }
+.service-edit > summary::after { content: ' ▾'; }
+.service-edit[open] > summary::after { content: ' ▴'; }
+form.service-edit-form {
+  position: absolute;
+  top: calc(100% + .45rem);
+  left: auto;
+  right: 0;
+  z-index: 30;
+  width: min(380px, calc(100vw - 2rem)) !important;
+  max-width: calc(100vw - 2rem) !important;
+  margin-top: 0;
+  padding: .85rem !important;
+  border: 1px solid var(--sb-border);
+  border-radius: 12px;
+  background: #faf6ef;
+  box-shadow: 0 14px 32px rgba(74, 44, 26, .18);
+  display: grid !important;
+  gap: .65rem;
+}
+.service-edit-form label { margin-top: 0; }
+.service-edit-form label input,
+.service-edit-form label textarea { margin-top: .25rem; }
+.service-edit-form textarea { min-height: 80px; }
+.service-edit-form > button {
+  align-self: flex-start;
+  width: auto;
+}
+
 /* Acciones de administración de usuarios */
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -1294,7 +1372,23 @@ header > .nav-publica, .header-role > .nav-publica, .landing-nav > nav { display
   padding: .3rem .45rem; border-radius: .45rem;
   border: 1px solid #4a2c1a; background: #fff; color: #2e1a0f;
 }
-.admin-actions { min-width: 220px; }
+.admin-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  align-items: center !important;
+  gap: .45rem;
+  min-width: 260px;
+}
+.admin-actions .inline { display: inline-flex; flex-wrap: wrap; }
+.admin-actions .btn {
+  min-height: 38px;
+  padding: .45rem .75rem !important;
+  border-radius: 10px !important;
+  font-size: .84rem !important;
+  white-space: nowrap;
+}
+/* Keep original action colors; only align and size the buttons. */
 .acciones-admin {
   display: flex !important;
   flex-direction: row !important;

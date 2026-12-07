@@ -33,7 +33,7 @@ $features = [
     ['resources/img/icons/sb-document.svg', 'Solicitud principio a fin', 'Solicitar, aceptar, definir monto, pago simulado, cerrar, reseña.'],
     ['resources/img/icons/sb-card.svg', 'Pagos simulados', 'Flujo de orden, retención, liberación, reembolso y comisión sin dinero real.'],
     ['resources/img/icons/sb-warning.svg', 'Reclamos', 'Abrir, revisar, liberar o reembolsar según las reglas del servicio.'],
-    ['resources/img/icons/sb-lock.svg', 'Control de acceso', 'Roles, sesiones, CSRF, autorización servidor y protección de páginas.'],
+    ['resources/img/icons/sb-lock.svg', 'Control de acceso', 'Roles, sesiones, protección contra acciones no autorizadas y protección de páginas.'],
     ['resources/img/icons/sb-grid.svg', 'API JSON', 'Crear, consultar, actualizar y desactivar información; autenticación por token.'],
     ['resources/img/icons/sb-database.svg', 'PHP + MySQL', 'Persistencia relacional, migraciones SQL, datos demo y PHP puro.'],
     ['resources/img/icons/sb-learn.svg', 'UWE', 'Requisitos, contenido, navegación, presentación y trazabilidad.'],
@@ -85,6 +85,8 @@ $faq = [
   <title>ServiBarrio · Servicios verificados del barrio</title>
   <meta name="description" content="ServiBarrio es un directorio web PHP para encontrar, solicitar, coordinar, cerrar y reseñar servicios del barrio con profesionales verificados.">
   <meta name="theme-color" content="#2e1a0f">
+  <link rel="icon" href="<?= u('favicon.ico') ?>">
+
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
   <link rel="stylesheet" href="<?= u('resources/css/inicio.css') ?>">
 </head>
@@ -93,6 +95,9 @@ $faq = [
 
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
+<?php if (Auth::usuario()): ?>
+  <?php require __DIR__ . '/../../resources/partials/nav_role.php'; ?>
+<?php else: ?>
 <header class="landing-nav">
   <a class="landing-brand" href="<?= u('app/paginas/inicio.php') ?>">
     <img class="brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>"
@@ -118,7 +123,7 @@ $faq = [
     </nav>
   </details>
   </div>
-</header>
+</header><?php endif; ?>
 
 <main id="contenido">
   <section class="hero-landing" aria-labelledby="hero-title">
@@ -262,7 +267,8 @@ $faq = [
     <a href="<?= u('app/paginas/miembros.php') ?>">Miembros</a>
     <a href="<?= u('app/paginas/terminos.php') ?>">Términos</a>
     <a href="<?= u('app/paginas/privacidad.php') ?>">Privacidad</a>
-    <a href="docs/legal.md">Legal</a>
+    <a href="<?= u('app/paginas/terminos.php') ?>">Legal</a>
+    <a href="<?= u('api-directorio.php') ?>">Directorio vía API</a>
   </nav>
   <p class="footer-note">No dinero real. No garantía de calidad. No cédula ni dirección exacta pública. Ver términos/privacidad.</p>
 </footer>

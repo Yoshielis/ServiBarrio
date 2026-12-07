@@ -126,19 +126,22 @@ foreach ($pdo->query('SELECT rol, COUNT(*) AS total FROM usuarios GROUP BY rol')
       <span class="chip">Admin <strong><?= $stats['admin'] ?></strong></span>
     </p>
 
-    <form method="get" class="buscador">
-      <input type="search" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="Nombre, correo o teléfono">
-      <label>Rol
-        <select name="rol">
-          <option value="todos" <?= $rol === 'todos' ? 'selected' : '' ?>>Todos los roles</option>
-          <option value="vecino" <?= $rol === 'vecino' ? 'selected' : '' ?>>Vecino</option>
-          <option value="profesional" <?= $rol === 'profesional' ? 'selected' : '' ?>>Profesional</option>
-          <option value="admin" <?= $rol === 'admin' ? 'selected' : '' ?>>Administrador</option>
-        </select>
-      </label>
-      <button class="btn">Buscar</button>
-      <a class="btn secundario" href="<?= u('app/admin/usuarios.php') ?>">Limpiar</a>
-    </form>
+    <details class="form-disclosure">
+      <summary class="btn mini">Filtrar usuarios</summary>
+      <form method="get" class="buscador">
+        <input type="search" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="Nombre, correo o teléfono">
+        <label>Rol
+          <select name="rol">
+            <option value="todos" <?= $rol === 'todos' ? 'selected' : '' ?>>Todos los roles</option>
+            <option value="vecino" <?= $rol === 'vecino' ? 'selected' : '' ?>>Vecino</option>
+            <option value="profesional" <?= $rol === 'profesional' ? 'selected' : '' ?>>Profesional</option>
+            <option value="admin" <?= $rol === 'admin' ? 'selected' : '' ?>>Administrador</option>
+          </select>
+        </label>
+        <button class="btn">Buscar</button>
+        <a class="btn secundario" href="<?= u('app/admin/usuarios.php') ?>">Limpiar</a>
+      </form>
+    </details>
   </section>
 
   <table class="tabla">
@@ -159,8 +162,10 @@ foreach ($pdo->query('SELECT rol, COUNT(*) AS total FROM usuarios GROUP BY rol')
           <?php if ((int) $x['id'] === (int) $u['id']): ?>
             <span class="meta">Tu cuenta</span>
           <?php else: ?>
-          <form method="post" class="acciones-admin">
-            <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+          <details class="form-disclosure">
+            <summary class="btn mini">Administrar usuario</summary>
+            <form method="post" class="acciones-admin">
+              <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
             <input type="hidden" name="id" value="<?= (int) $x['id'] ?>">
             <button class="btn mini" name="accion" value="<?= $x['activo'] ? 'desactivar' : 'reactivar' ?>">
               <?= $x['activo'] ? 'Desactivar' : 'Reactivar' ?>
@@ -174,7 +179,8 @@ foreach ($pdo->query('SELECT rol, COUNT(*) AS total FROM usuarios GROUP BY rol')
             <button class="btn mini secundario" name="accion" value="rol">Cambiar rol</button>
             <button class="btn mini peligro" name="accion" value="eliminar"
                     onclick="return confirm('¿Eliminar este usuario y todo su historial? No se puede deshacer.');">Eliminar</button>
-          </form>
+            </form>
+          </details>
           <?php endif; ?>
         </td>
       </tr>

@@ -3,3 +3,4 @@
   <span aria-hidden="true">←</span><span>Volver</span>
 </button>
 <script src="<?= u('resources/js/back.js') ?>" defer></script>
+<script src="<?= u('resources/js/form-disclosure.js') ?>" defer></script>

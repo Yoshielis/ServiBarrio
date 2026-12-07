@@ -78,6 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crear cuenta · ServiBarrio</title>
+  <link rel="icon" href="<?= u('favicon.ico') ?>">
+
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
   <link rel="stylesheet" href="<?= u('resources/css/inicio.css') ?>">
 </head>
@@ -179,7 +181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       <label class="check">
         <input type="checkbox" name="terminos" <?= isset($_POST['terminos'])?'checked':'' ?>>
-        <span>Acepto los <a href="<?= u('docs/legal.md') ?>" target="_blank">términos</a> y la <a href="<?= u('docs/legal.md') ?>" target="_blank">política de privacidad</a></span>
+        <span>Acepto los <a href="<?= u('app/paginas/terminos.php') ?>" target="_blank">términos</a> y la <a href="<?= u('app/paginas/privacidad.php') ?>" target="_blank">política de privacidad</a></span>
         <?php if (isset($errores['terminos'])): ?><em class="error"><?= $errores['terminos'] ?></em><?php endif; ?>
       </label>
     </div>

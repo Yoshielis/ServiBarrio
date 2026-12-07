@@ -61,6 +61,7 @@ $estadosResena = [
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reseñas · ServiBarrio</title>
+  <link rel="icon" href="<?= u('favicon.ico') ?>">
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body>
@@ -128,16 +129,19 @@ $estadosResena = [
                  alt="<?= htmlspecialchars((string) ($r['texto_alt'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
           </figure>
         <?php endif; ?>
-        <form method="post" class="acciones resena-admin-actions">
-          <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
-          <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
-          <?php if ($r['estado'] !== 'publicada'): ?>
-            <button class="btn" name="decision" value="publicar">Publicar</button>
-          <?php endif; ?>
-          <?php if ($r['estado'] !== 'oculta'): ?>
-            <button class="btn secundario" name="decision" value="ocultar">Ocultar</button>
-          <?php endif; ?>
-        </form>
+        <details class="form-disclosure resena-form-disclosure">
+          <summary class="btn mini">Acciones de reseña</summary>
+          <form method="post" class="acciones resena-admin-actions">
+            <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+            <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
+            <?php if ($r['estado'] !== 'publicada'): ?>
+              <button class="btn" name="decision" value="publicar">Publicar</button>
+            <?php endif; ?>
+            <?php if ($r['estado'] !== 'oculta'): ?>
+              <button class="btn secundario" name="decision" value="ocultar">Ocultar</button>
+            <?php endif; ?>
+          </form>
+        </details>
       </article>
     <?php endforeach; ?>
     </section>

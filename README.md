@@ -36,6 +36,7 @@ mysql -u root -p servibarrio < database/servibarrio.sql
 Usa una base vacía para importar por primera vez. Las credenciales demo del SQL son solo para desarrollo; cámbialas o elimina esos usuarios en producción.
 
 Si ya tienes una base creada antes de este cambio, aplica `database/migrations/2026_12_05_admin_categories_and_payments.sql` para agregar categorías jerárquicas y la unicidad de la orden de pago. Una instalación nueva ya incluye esos cambios en `database/servibarrio.sql`.
+Para añadir imágenes de perfil en una base existente, aplica `database/migrations/2026_12_06_add_user_profile_images.sql`.
 6. Opcional para ver la interfaz con más vida, importa `database/seeds/20_test_members.sql` (20 miembros de prueba: 10 vecinos + 10 profesionales, sin admin; contraseña `Demo1234`; profesionales con servicio y portafolio). No usar en producción.
 7. Abre `http://localhost/Directorio-de-Servicios-Verificados-del-Barrio/`.
 8. Para la API, verifica que `AllowOverride All` esté activo en Apache. `core/api/.htaccess` contiene rewrite a `core/api/index.php`.
