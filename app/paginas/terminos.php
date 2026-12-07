@@ -8,6 +8,8 @@ require_once __DIR__ . '/../../core/bootstrap.php';
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Términos de uso · ServiBarrio</title>
+  <link rel="icon" href="<?= u('favicon.ico') ?>">
+
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
   <link rel="stylesheet" href="<?= u('resources/css/inicio.css') ?>">
 </head>
@@ -15,7 +17,10 @@ require_once __DIR__ . '/../../core/bootstrap.php';
 
 
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
-<header class="landing-nav"><a class="landing-brand" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a><div class="header-acciones"><?php require __DIR__ . '/../../resources/partials/back.php'; ?><nav><a href="<?= u('app/paginas/inicio.php') ?>">Inicio</a><a href="<?= u('index.php') ?>">Directorio</a><a href="<?= u('app/paginas/miembros.php') ?>">Miembros</a><a href="<?= u('app/paginas/privacidad.php') ?>">Privacidad</a></nav></div></header>
+<?php if (Auth::usuario()): ?>
+  <?php require __DIR__ . '/../../resources/partials/nav_role.php'; ?>
+<?php else: ?>
+<header class="landing-nav"><a class="landing-brand" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a><div class="header-acciones"><?php require __DIR__ . '/../../resources/partials/back.php'; ?><nav><a href="<?= u('app/paginas/inicio.php') ?>">Inicio</a><a href="<?= u('index.php') ?>">Directorio</a><a href="<?= u('app/paginas/miembros.php') ?>">Miembros</a><a href="<?= u('app/paginas/privacidad.php') ?>">Privacidad</a></nav></div></header><?php endif; ?>
 <main id="contenido" class="section legal">
   <p class="eyebrow">Versión 1 · Proyecto semestral · Panamá</p>
   <h1>Términos de uso</h1>
@@ -31,7 +36,7 @@ require_once __DIR__ . '/../../core/bootstrap.php';
   <p>Solo usuarios mayores de 18 años pueden registrarse. Quien ofrece servicios debe poder contratar. Los roles son `vecino`, `profesional` y `admin`; el rol `admin` no se concede por autoregistro. No se permiten servicios por menores.</p>
 
   <h2>4. Cuenta, registro y acceso</h2>
-  <p>Registro, login y logout; actualizar perfil; correo confirmado; contraseña protegida; sesiones; CSRF; autorización servidor. Usuario responsable de credenciales. Cuenta puede suspenderse por seguridad, fraude, violaciones o riesgo; `activo=0`. No compartir contraseña, token API, `config/config.php`, `.env`, claves privadas.</p>
+  <p>Registro, login y logout; actualizar perfil; correo confirmado; contraseña protegida; sesiones; protecciones contra acciones no autorizadas; autorización servidor. Usuario responsable de credenciales. Cuenta puede suspenderse por seguridad, fraude, violaciones o riesgo; `activo=0`. No compartir contraseña, token API, `config/config.php`, `.env`, claves privadas.</p>
 
   <h2>5. Contenido del usuario</h2>
   <p>Usuarios declaran que tienen derechos sobre textos/imágenes. No subir imágenes de otra persona sin permiso. No subir cédula, dirección exacta, datos sensibles, menores, contenido ilegal, difamatorio, odioso, spam, malware. JPG/PNG/WebP/GIF ≤5 MB; URL https; `texto_alt`. Admin puede ocultar/suspender con motivo; derecho de réplica.</p>
@@ -49,13 +54,13 @@ require_once __DIR__ . '/../../core/bootstrap.php';
   <p>`nivel` 0–4 `Sin verificar`, `Principiante`, `Estudiante`, `Técnico verificado`, `Especialista`; `estado publicado/suspendido/retirado`; `acepta_solicitudes`. No prometer “certificado”, “garantizado”, “profesional titulado” sin evidencia. Admin verifica; no garantiza calidad.</p>
 
   <h2>10. API</h2>
-  <p>API propia JSON `/api/v1`; `POST /auth` token 12h; `Authorization Bearer`; no exponer `password_hash`, token, `codigo_hash`, `token_confirmacion`, secretos; `activo`; permisos. No usar API para spam, scraping abusivo, intentos de acceso sin permiso. API `GET/POST/PATCH/DELETE`; `422`,`401`,`403`,`404`,`405`,`500`. Cancelación lógica no borra historial.</p>
+  <p>API propia para integraciones. Las operaciones restringidas requieren autenticación y permisos. No exponer contraseñas, tokens, claves privadas ni datos sensibles. No usar la API para spam, scraping abusivo ni intentos de acceso sin permiso. La cancelación no borra el historial. La documentación técnica para quienes integren se mantiene en el informe final.</p>
 
   <h2>11. Portabilidad, GitHub, instalación</h2>
-  <p>PHP 8.1+, `pdo_mysql`, `mbstring`, `openssl`; Apache `mod_rewrite`, `AllowOverride All`; MySQL 8.0/MariaDB 10.4+; `config/config.example.php`; `config/config.php` local ignorado; `sql/servibarrio.sql`, `migrations`, `seeds`; README. GitHub compartido no implica credenciales personales. No subir secretos, backups, `.env`, `config.php`, uploads sensibles. `docs` no expone `sql`. `cron` CLI. `uploads` permisos.</p>
+  <p>PHP 8.1+, `pdo_mysql`, `mbstring`, `openssl`; Apache `mod_rewrite`, `AllowOverride All`; MySQL 8.0/MariaDB 10.4+; `config/config.example.php`; `config/config.php` local ignorado; `sql/servibarrio.sql`, `migrations`, `seeds`; README. GitHub compartido no implica credenciales personales. No subir secretos, backups, `.env`, `config.php`, uploads sensibles. La documentación final no expone `sql`. `cron` CLI. `uploads` permisos.</p>
 
   <h2>12. Documentación y sustentación</h2>
-  <p>Proyecto semestral `Guía N°12`, `FC-FISC-1-8-2016`, `Ingeniería Web`, `UTP`, Ing. Vanessa Castillo M.Sc. Grupo de 5 según guía; esta versión UI tiene 4 integrantes; verificar documento final. UWE, mapa, prototipos, arquitectura, BD, API, pruebas, evidencia, limitaciones, conclusiones, referencias. Sustentación ~15 min; todos participan. `docs/legal.md`, `docs/pruebas.md`, `docs/trazabilidad.md`. MVC no obligatorio, separación sí.</p>
+  <p>Proyecto semestral `Guía N°12`, `FC-FISC-1-8-2016`, `Ingeniería Web`, `UTP`, Ing. Vanessa Castillo M.Sc. Grupo de 5 según guía; esta versión UI tiene 4 integrantes; verificar documento final. UWE, mapa, prototipos, arquitectura, BD, API, pruebas, evidencia, limitaciones, conclusiones, referencias. Sustentación ~15 min; todos participan. La documentación legal, de pruebas y de trazabilidad se incorpora al informe final. MVC no obligatorio, separación sí.</p>
 
   <h2>13. Disponibilidad y responsabilidad</h2>
   <p>Prototipo sin garantía. No disponibilidad 24/7. No responsabilidad por daños indirectos, pérdida de datos externa, servicios de terceros, pagos reales externos, fallos de Apache/MySQL/GitHub, o contenido de usuario. Usuario verifica con profesional. `display_errors Off`. `app.debug=false`. No responsabilidad por uso sin permisos.</p>

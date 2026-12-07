@@ -44,6 +44,8 @@ CREATE TABLE `usuarios` (
   `nombre` VARCHAR(120) NOT NULL,
   `email` VARCHAR(150) NOT NULL,
   `telefono` VARCHAR(25) DEFAULT NULL,
+  `imagen` VARCHAR(500) DEFAULT NULL,
+  `texto_alt` VARCHAR(160) DEFAULT NULL,
   `password_hash` VARCHAR(255) NOT NULL,
   `rol` ENUM('vecino','profesional','admin') NOT NULL DEFAULT 'vecino',
   `nivel` TINYINT NOT NULL DEFAULT 0,

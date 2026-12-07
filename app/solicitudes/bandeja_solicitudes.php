@@ -38,23 +38,31 @@ $solicitudes = $st->fetchAll();
 <?php require __DIR__ . '/../../resources/partials/nav_profesional.php'; ?>
 <main class="panel">
   <h1>Bandeja de solicitudes</h1>
-  <nav class="filtros">
+  <nav class="filtros bandeja-filtros" aria-label="Filtrar solicitudes por estado">
     <?php foreach (['pendiente'=>'Pendientes','aceptada'=>'Aceptadas','completada'=>'Completadas','cancelada'=>'Canceladas','todas'=>'Todas'] as $k=>$lbl): ?>
-      <a href="?estado=<?= $k ?>" class="<?= $filtro===$k?'activo':'' ?>"><?= $lbl ?></a>
+      <a href="?estado=<?= $k ?>" class="<?= $filtro===$k?'activo':'' ?>" <?= $filtro===$k?'aria-current="page"':'' ?>><?= $lbl ?></a>
     <?php endforeach; ?>
   </nav>
 
   <?php if (!$solicitudes): ?>
     <p class="vacio">No hay solicitudes en esta vista.</p>
   <?php else: ?>
-    <ul class="lista-solicitudes">
+    <ul class="lista-solicitudes bandeja-lista">
       <?php foreach ($solicitudes as $s): ?>
         <li>
-          <a href="<?= u('app/solicitudes/solicitud_detalle.php') ?>?id=<?= (int) $s['id'] ?>">
-            <strong><?= htmlspecialchars($s['vecino']) ?></strong>
-            <span class="estado estado-<?= $s['estado'] ?>"><?= $s['estado'] ?></span>
-            <p><?= htmlspecialchars(mb_strimwidth($s['descripcion'], 0, 100, '…')) ?></p>
-            <small><?= htmlspecialchars($s['creado_en']) ?></small>
+          <a class="solicitud-card" href="<?= u('app/solicitudes/solicitud_detalle.php') ?>?id=<?= (int) $s['id'] ?>">
+            <div class="solicitud-card-head">
+              <div>
+                <p class="solicitud-card-label">Solicitud #<?= (int) $s['id'] ?></p>
+                <h2><?= htmlspecialchars($s['vecino'], ENT_QUOTES, 'UTF-8') ?></h2>
+              </div>
+              <span class="estado estado-<?= htmlspecialchars($s['estado'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(ucfirst($s['estado']), ENT_QUOTES, 'UTF-8') ?></span>
+            </div>
+            <p class="solicitud-card-description"><?= htmlspecialchars(mb_strimwidth($s['descripcion'], 0, 180, '…'), ENT_QUOTES, 'UTF-8') ?></p>
+            <div class="solicitud-card-footer">
+              <small>Enviada el <?= htmlspecialchars(date('d/m/Y H:i', strtotime($s['creado_en'])), ENT_QUOTES, 'UTF-8') ?></small>
+              <span class="solicitud-card-action">Ver solicitud <span aria-hidden="true">→</span></span>
+            </div>
           </a>
         </li>
       <?php endforeach; ?>

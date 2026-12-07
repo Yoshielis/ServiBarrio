@@ -94,14 +94,27 @@ $servicios = $st->fetchAll();
             </button>
             <button class="btn mini peligro" name="accion" value="eliminar" onclick="return confirm('¿Eliminar servicio?');">Eliminar</button>
           </form>
+
+          <details class="service-edit" name="servicio-editar">
+            <summary class="btn mini service-edit-trigger"><span aria-hidden="true">✎</span> Editar</summary>
+            <form method="post" class="formulario service-edit-form">
+              <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+              <input type="hidden" name="accion" value="editar">
+              <input type="hidden" name="id" value="<?= (int) $s['id'] ?>">
+              <label>Título <input name="titulo" required minlength="5" value="<?= htmlspecialchars($s['titulo']) ?>"></label>
+              <label>Descripción <textarea name="descripcion" rows="2"><?= htmlspecialchars($s['descripcion'] ?? '') ?></textarea></label>
+              <label>Precio USD <input name="precio" inputmode="decimal" required value="<?= number_format((float) $s['precio'],2,'.','') ?>"></label>
+              <button class="btn mini service-edit-save"><span aria-hidden="true">✓</span> Guardar</button>
+            </form>
+          </details>
         </td>
       </tr>
     <?php endforeach; ?>
     </tbody>
   </table>
 
-  <section>
-    <h2>Agregar servicio</h2>
+  <details class="form-disclosure">
+    <summary class="btn mini">Agregar servicio</summary>
     <form method="post">
       <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
       <input type="hidden" name="accion" value="crear">
@@ -110,23 +123,8 @@ $servicios = $st->fetchAll();
       <label>Precio (USD) <input name="precio" inputmode="decimal" value="0.00" required></label>
       <button class="btn">Agregar</button>
     </form>
-  </section>
-
-  <section>
-    <h2>Editar servicio</h2>
-    <p class="nota">Completa título, descripción, precio e ID implícito de la fila. `POST accion=editar`. Para borrado definitivo usa `accion=eliminar`.</p>
-    <?php foreach ($servicios as $s): ?>
-      <form method="post" class="tarjeta formulario">
-        <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
-        <input type="hidden" name="accion" value="editar">
-        <input type="hidden" name="id" value="<?= (int) $s['id'] ?>">
-        <label>Título <input name="titulo" required minlength="5" value="<?= htmlspecialchars($s['titulo']) ?>"></label>
-        <label>Descripción <textarea name="descripcion" rows="2"><?= htmlspecialchars($s['descripcion'] ?? '') ?></textarea></label>
-        <label>Precio USD <input name="precio" inputmode="decimal" required value="<?= number_format((float) $s['precio'],2,'.','') ?>"></label>
-        <button class="btn">Guardar edición</button>
-      </form>
-    <?php endforeach; ?>
-  </section>
+  </details>
 </main>
 </body>
 </html>
+

@@ -74,6 +74,7 @@ $niveles = [
 ];
 
 $u = Auth::usuario();
+$esProfesional = $u && $u['rol'] === 'profesional';
 
 /** Devuelve término normalizado + sinónimos para búsqueda no exacta. */
 function servibarrio_terminos_busqueda(string $q): array
@@ -123,14 +124,20 @@ function servibarrio_terminos_busqueda(string $q): array
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ServiBarrio · Servicios de confianza en tu comunidad</title>
   <meta name="description" content="Directorio de servicios de barrio en Panamá. Encuentra electricistas, plomeros, clases y más, con niveles de verificación claros.">
+  <link rel="icon" href="<?= u('favicon.ico') ?>">
+
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body class="home">
 
+<?php if ($u): ?>
+  <?php require __DIR__ . '/resources/partials/nav_role.php'; ?>
+<?php else: ?>
 <header class="header-index header-role" data-role="index">
   <a class="marca" href="<?= u('app/paginas/inicio.php') ?>">
     <img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44" loading="eager" decoding="async">
     <span>ServiBarrio</span>
+    <?php if ($u && $u['rol'] === 'vecino'): ?><small class="role-badge role-badge-vecino">Vecino</small><?php endif; ?>
   </a>
   <div class="header-acciones">
     <?php require __DIR__ . '/resources/partials/back.php'; ?>
@@ -142,12 +149,6 @@ function servibarrio_terminos_busqueda(string $q): array
           <small class="role-badge">Vecino</small>
           <a href="<?= u('app/solicitudes/mis-solicitudes.php') ?>">Mis solicitudes</a>
           <a href="<?= u('app/reclamos/mis-reclamos.php') ?>">Mis reclamos</a>
-        <?php elseif ($u['rol'] === 'profesional'): ?>
-          <small class="role-badge">Profesional</small>
-          <a href="<?= u('app/solicitudes/bandeja_solicitudes.php') ?>">Solicitudes</a>
-          <a href="<?= u('app/perfiles/mis-servicios.php') ?>">Mis servicios</a>
-          <a href="<?= u('app/perfiles/perfil_publicar.php') ?>">Mi perfil</a>
-          <a href="<?= u('app/perfiles/portafolio.php') ?>">Portafolio</a>
         <?php else: ?>
           <small class="role-badge">Admin</small>
           <a href="<?= u('app/admin/index.php') ?>">Panel admin</a>
@@ -162,14 +163,24 @@ function servibarrio_terminos_busqueda(string $q): array
   </details>
   </div>
 </header>
-</header>
+<?php endif; ?>
 
-<main>
+<main<?= $esProfesional ? ' class="directorio-profesional"' : '' ?>>
+  <?php if ($u && $u['rol'] === 'admin'): ?>
+    <nav class="admin-view-switch" aria-label="Vistas del administrador">
+      <span class="admin-view-switch-label">Estás en el directorio público</span>
+      <a class="btn secundario admin-view-current" href="<?= u('index.php') ?>" aria-current="page">Vista pública</a>
+      <a class="btn" href="<?= u('app/admin/index.php') ?>">Panel de administración</a>
+    </nav>
+  <?php endif; ?>
+  <?php if ($esProfesional): ?><div class="directorio-profesional-main"><?php endif; ?>
   <section class="hero">
     <h1>Encuentra a alguien de confianza en tu barrio</h1>
     <p>Electricistas, plomeros, clases y más. Cada perfil muestra qué tanto hemos comprobado.</p>
   </section>
 
+  <details class="form-disclosure search-disclosure">
+  <summary class="btn mini">Buscar / Filtrar</summary>
   <form class="busqueda" method="get" action="<?= u('index.php') ?>" role="search">
     <div>
       <label for="q">¿Qué necesitas?</label>
@@ -196,8 +207,9 @@ function servibarrio_terminos_busqueda(string $q): array
         <option value="3" <?= $nivel === '3' ? 'selected' : '' ?>>Verificados</option>
       </select>
     </div>
-    <button class="btn" type="submit">Buscar</button>
-  </form>
+      <button class="btn" type="submit">Buscar</button>
+    </form>
+  </details>
 
   <section class="resultados">
     <p class="meta" style="color:var(--gris);font-size:.9rem;margin-bottom:.75rem">
@@ -265,6 +277,15 @@ function servibarrio_terminos_busqueda(string $q): array
       </ul>
     <?php endif; ?>
   </section>
+  <?php if ($esProfesional): ?>
+  </div>
+  <aside class="noticia-profesional" aria-labelledby="noticia-profesional-title">
+    <p class="noticia-profesional-kicker">Novedad para profesionales</p>
+    <h2 id="noticia-profesional-title">Destaca tus trabajos en el directorio</h2>
+    <p>Los vecinos pueden consultar tu portafolio desde los resultados de búsqueda. Añade fotos y descripciones recientes para mostrar mejor tu experiencia.</p>
+    <a class="btn" href="<?= u('app/perfiles/portafolio.php') ?>">Actualizar portafolio</a>
+  </aside>
+  <?php endif; ?>
 </main>
 
 <?php require __DIR__ . '/resources/partials/lightbox.php'; ?>

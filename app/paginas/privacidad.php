@@ -8,6 +8,8 @@ require_once __DIR__ . '/../../core/bootstrap.php';
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Política de privacidad · ServiBarrio</title>
+  <link rel="icon" href="<?= u('favicon.ico') ?>">
+
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
   <link rel="stylesheet" href="<?= u('resources/css/inicio.css') ?>">
 </head>
@@ -15,13 +17,16 @@ require_once __DIR__ . '/../../core/bootstrap.php';
 
 
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
+<?php if (Auth::usuario()): ?>
+  <?php require __DIR__ . '/../../resources/partials/nav_role.php'; ?>
+<?php else: ?>
 <header class="landing-nav">
   <a class="landing-brand" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a>
   <div class="header-acciones">
     <?php require __DIR__ . '/../../resources/partials/back.php'; ?>
     <nav><a href="<?= u('app/paginas/inicio.php') ?>">Inicio</a><a href="<?= u('index.php') ?>">Directorio</a><a href="<?= u('app/paginas/miembros.php') ?>">Miembros</a><a href="<?= u('app/paginas/terminos.php') ?>">Términos</a></nav>
   </div>
-</header>
+</header><?php endif; ?>
 <main id="contenido" class="section legal">
   <p class="eyebrow">Datos personales · Ley 81 de 2019 · Panamá</p>
   <h1>Política de privacidad</h1>
@@ -30,7 +35,7 @@ require_once __DIR__ . '/../../core/bootstrap.php';
   <h2>1. Responsable y contacto</h2>
   <p>
     Responsable: proyecto semestral ServiBarrio / grupo académico. Indica el responsable real antes de publicar.
-    Contacto para ejercer derechos sobre datos personales: administrador; `mi-cuenta.php`; `reclamo_abrir.php`; `docs/legal.md`.
+    Contacto para ejercer derechos sobre datos personales: administrador; `mi-cuenta.php`; `reclamo_abrir.php`; `ServiBarrio-Semestral.docx (Cumplimiento legal)`.
     No se inventa correo ni teléfono. Si se publica, incluye canal claro y plazo.
   </p>
 
@@ -43,8 +48,8 @@ require_once __DIR__ . '/../../core/bootstrap.php';
     <li><strong>Reseña `resenas`:</strong> solicitud, profesional, autor, calificación, comentario, `estado`, `creado_en`, `imagen`, `texto_alt`. No número de cédula ni dirección exacta.</li>
     <li><strong>Portafolio `portafolio`:</strong> título, descripción, `imagen`, `texto_alt`, `visible`, `solicitud_id`, `profesional_id`, `creado_en`. Archivos `uploads`. JPG/PNG/WebP/GIF ≤5 MB; URL `https`; `Imagen::guardar`. No subir imágenes sin derechos ni datos sensibles.</li>
     <li><strong>Contacto `cambios_contacto`:</strong> campo, `valor_nuevo`, `codigo_hash`, expiración, `usado`, fecha. Código de 6 dígitos, 15 min, hash. No se guarda código plano.</li>
-    <li><strong>API `api_tokens`:</strong> `token_hash`, `usuario_id`, `expira_en`, `creado_en`. Token de 48 caracteres hex, SHA-256, 12h. `Authorization Bearer`. No `password_hash` ni token en respuesta.</li>
-    <li><strong>Seguridad/auditoría:</strong> `auditoria_cuenta`, acción, detalle, IP, fecha; sesión PHP, CSRF, logs. No registrar contraseñas, códigos, tokens ni secretos. `REMOTE_ADDR`; `HTTP_AUTHORIZATION`.</li>
+    <li><strong>API `api_tokens`:</strong> `token_hash`, `usuario_id`, `expira_en`, `creado_en`. Token de 48 caracteres hex, SHA-256, 12h. autenticación. No `password_hash` ni token en respuesta.</li>
+    <li><strong>Seguridad/auditoría:</strong> `auditoria_cuenta`, acción, detalle, IP, fecha; sesión PHP, protección contra acciones no autorizadas, logs. No registrar contraseñas, códigos, tokens ni secretos. dirección IP; autenticación.</li>
     <li><strong>Miembros `miembros.php`:</strong> nombre, rol, bio, contribución, imagen, email/GitHub si se añade. No cédula, dirección exacta ni datos sensibles. No inventar personas.</li>
     <li><strong>Técnico:</strong> `config/config.php`, `.env`, variables `SERVIBARRIO_DB_*`, claves privadas, backups no versionados; `Database`, PDO; `sql`; `GitHub`. No son “datos públicos”.</li>
   </ul>
@@ -56,18 +61,18 @@ require_once __DIR__ . '/../../core/bootstrap.php';
   </p>
 
   <h2>4. Bases de tratamiento</h2>
-  <p>Consentimiento informado; ejecución; obligación legal; interés legítimo de seguridad. `acepta_terminos_en`, `mayor_de_edad`, `email_confirmado`, `registro`, `docs/legal.md`, `admin`. No renuncia a derechos no renunciables.</p>
+  <p>Consentimiento informado; ejecución; obligación legal; interés legítimo de seguridad. `acepta_terminos_en`, `mayor_de_edad`, `email_confirmado`, `registro`, `ServiBarrio-Semestral.docx (Cumplimiento legal)`, `admin`. No renuncia a derechos no renunciables.</p>
 
   <h2>5. Público vs no público</h2>
   <p>
     Público: nombre profesional, zona, categoría, descripción, nivel, experiencia, servicios, portafolio visible, reseñas publicadas, estado relevante.
-    No público: email, teléfono, dirección solicitud, datos de pago, `password_hash`, token, CSRF, `auditoria_cuenta`, `reclamo`, `cambios_contacto`, `config`, `sql`, `docs`, logs. API no expone contraseñas ni información sensible.
+    No público: email, teléfono, dirección solicitud, datos de pago, `password_hash`, token, protección contra acciones no autorizadas, `auditoria_cuenta`, `reclamo`, `cambios_contacto`, `config`, `sql`, `docs`, logs. API no expone contraseñas ni información sensible.
   </p>
 
   <h2>6. Conservación</h2>
   <p>
-    Prototipo sin retención completa. Cuenta hasta cancelar; `activo=0`; `token_confirmacion=NULL`; `cambios_contacto` 15 min; API 12h; logs no Git; historial de solicitud/pago/reclamo no se borra indiscriminadamente; `DELETE` cancelación lógica.
-    `docs/legal.md` menciona 24 meses inactividad para documentos expediente si existen. Reseñas/reclamos moderación; no borrado automático documentado. `uploads` requiere limpieza.
+    Prototipo sin retención completa. Cuenta hasta cancelar; `activo=0`; `token_confirmacion=NULL`; `cambios_contacto` 15 min; API 12h; logs no Git; historial de solicitud/pago/reclamo no se borra indiscriminadamente; la cancelación es lógica.
+    `ServiBarrio-Semestral.docx (Cumplimiento legal)` incorpora la nota sobre 24 meses inactividad para documentos expediente si existen. Reseñas/reclamos moderación; no borrado automático documentado. `uploads` requiere limpieza.
   </p>
 
   <h2>7. Destinatarios y acceso</h2>
@@ -95,18 +100,18 @@ require_once __DIR__ . '/../../core/bootstrap.php';
 
   <h2>11. Cookies y sesión</h2>
   <p>
-    Solo sesión `PHPSESSID`; `csrf`; no `tracking`, no `publicidad`, no `Google`, no `CDN`, no `localStorage` obligatorio. `session.cookie_httponly=1`, `samesite=Lax`, `secure` en HTTPS, `strict`, `session_regenerate_id`.
+    Solo sesión `PHPSESSID`; protección contra acciones no autorizadas; no `tracking`, no `publicidad`, no `Google`, no `CDN`, no `localStorage` obligatorio. `session.cookie_httponly=1`, `samesite=Lax`, `secure` en HTTPS, `strict`, `session_regenerate_id`.
     `display_errors Off`. `app.debug=false`. `https`.
   </p>
 
   <h2>12. Seguridad</h2>
-  <p>PDO prepared; `password_hash`/`password_verify`; `hash_equals`; CSRF; `Auth`; `.htaccess`; no secretos; `config/config.php`, `.env`, claves privadas, `config.example` sin credenciales. `api_tokens` `token_hash`. `sql` protegida. `docs/legal` no sustituye seguridad.</p>
+  <p>PDO prepared; `password_hash`/`password_verify`; `hash_equals`; protección contra acciones no autorizadas; `Auth`; `.htaccess`; no secretos; `config/config.php`, `.env`, claves privadas, `config.example` sin credenciales. `api_tokens` `token_hash`. `sql` protegida. `ServiBarrio-Semestral.docx (Cumplimiento legal)` no sustituye seguridad.</p>
 
   <h2>13. Menores</h2>
   <p>No se permite que menores de 18 años ofrezcan servicios. `mayor_de_edad` obligatorio. No se procesan menores ni documentos de menores. No se publica cédula.</p>
 
   <h2>14. Cambios</h2>
-  <p>Política puede actualizarse; fecha; cambios. Ver `docs/legal.md`, `docs/pruebas.md`, `docs/trazabilidad.md`, `docs/api.md`, `README`, `terminos.php`. No sustituye ley ni revisión legal.</p>
+  <p>Política puede actualizarse; fecha; cambios. Ver `ServiBarrio-Semestral.docx (Cumplimiento legal)`, `ServiBarrio-Semestral.docx (Pruebas y resultados)`, `ServiBarrio-Semestral.docx (Tabla de trazabilidad)`, `ServiBarrio-Semestral.docx (Documentación de la API)`, `README`, `terminos.php`. No sustituye ley ni revisión legal.</p>
 
   <p><a class="primary" href="<?= u('app/paginas/terminos.php') ?>">Ver términos</a> <a class="ghost" href="<?= u('app/perfiles/mi-cuenta.php') ?>">Mi cuenta</a> <a class="ghost" href="<?= u('app/paginas/inicio.php') ?>">Inicio</a></p>
 </main>

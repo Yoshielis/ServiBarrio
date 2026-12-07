@@ -10,6 +10,8 @@ $u = Auth::usuario();
   <details class="nav-menu">
     <summary aria-label="Abrir menú"><span class="menu-icon" aria-hidden="true"></span><span>Menú</span></summary>
     <nav class="nav-publica" aria-label="Funciones de administrador">
+      <a href="<?= u('index.php') ?>">Vista pública</a>
+      <a href="<?= u('app/admin/index.php') ?>">Panel administrativo</a>
       <a href="<?= u('app/admin/usuarios.php') ?>">Usuarios</a>
       <a href="<?= u('app/admin/categorias.php') ?>">Categorías</a>
       <a href="<?= u('app/admin/ascensos.php') ?>">Ascensos</a>
