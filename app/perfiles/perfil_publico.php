@@ -6,15 +6,31 @@ Auth::iniciar();
 $pdo = Database::get();
 $id  = (int) ($_GET['id'] ?? 0);
 
-$st = $pdo->prepare(
-    'SELECT p.*, u.nombre, u.email, u.imagen, u.texto_alt, c.nombre AS categoria
-       FROM profesionales p
-       JOIN usuarios u   ON u.id = p.usuario_id
-       JOIN categorias c ON c.id = p.categoria_id
-      WHERE p.id = ? AND p.estado = \'publicado\' AND u.activo = 1 AND u.email_confirmado = 1
-      LIMIT 1'
-);
-$st->execute([$id]);
+try {
+    $st = $pdo->prepare(
+        'SELECT p.*, u.nombre, u.email, u.imagen, u.texto_alt, c.nombre AS categoria
+           FROM profesionales p
+           JOIN usuarios u   ON u.id = p.usuario_id
+           JOIN categorias c ON c.id = p.categoria_id
+          WHERE p.id = ? AND p.estado = \'publicado\' AND u.activo = 1 AND u.email_confirmado = 1
+          LIMIT 1'
+    );
+    $st->execute([$id]);
+} catch (PDOException $e) {
+    if ($e->getCode() === '42S22') {
+        $st = $pdo->prepare(
+            'SELECT p.*, u.nombre, u.email, c.nombre AS categoria
+               FROM profesionales p
+               JOIN usuarios u   ON u.id = p.usuario_id
+               JOIN categorias c ON c.id = p.categoria_id
+              WHERE p.id = ? AND p.estado = \'publicado\' AND u.activo = 1 AND u.email_confirmado = 1
+              LIMIT 1'
+        );
+        $st->execute([$id]);
+    } else {
+        throw $e;
+    }
+}
 $p = $st->fetch();
 
 if (!$p) {

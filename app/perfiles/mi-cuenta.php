@@ -88,18 +88,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errores['imagen'] = 'Selecciona una imagen o indica una URL https.';
             } else {
                 if ($textoAlt === '') $textoAlt = (string) $u['nombre'];
-                $pdo->prepare('UPDATE usuarios SET imagen = ?, texto_alt = ? WHERE id = ?')
-                    ->execute([$imagen, mb_substr($textoAlt, 0, 160), $u['id']]);
-                Contacto::auditar((int) $u['id'], 'cambio_imagen_perfil');
-                $mensajes[] = 'Imagen de perfil actualizada.';
+                try {
+                    $pdo->prepare('UPDATE usuarios SET imagen = ?, texto_alt = ? WHERE id = ?')
+                        ->execute([$imagen, mb_substr($textoAlt, 0, 160), $u['id']]);
+                    Contacto::auditar((int) $u['id'], 'cambio_imagen_perfil');
+                    $mensajes[] = 'Imagen de perfil actualizada.';
+                } catch (PDOException $e) {
+                    if ($e->getCode() === '42S22') {
+                        $errores['imagen'] = 'La imagen de perfil no está disponible: falta aplicar la migración 2026_12_06_add_user_profile_images.';
+                    } else {
+                        throw $e;
+                    }
+                }
             }
         }
     }
 
     if ($accion === 'quitar_imagen_perfil') {
-        $pdo->prepare('UPDATE usuarios SET imagen = NULL, texto_alt = NULL WHERE id = ?')->execute([$u['id']]);
-        Contacto::auditar((int) $u['id'], 'quitar_imagen_perfil');
-        $mensajes[] = 'Imagen de perfil eliminada.';
+        try {
+            $pdo->prepare('UPDATE usuarios SET imagen = NULL, texto_alt = NULL WHERE id = ?')->execute([$u['id']]);
+            Contacto::auditar((int) $u['id'], 'quitar_imagen_perfil');
+            $mensajes[] = 'Imagen de perfil eliminada.';
+        } catch (PDOException $e) {
+            if ($e->getCode() === '42S22') {
+                $errores['imagen'] = 'La imagen de perfil no está disponible: falta aplicar la migración 2026_12_06_add_user_profile_images.';
+            } else {
+                throw $e;
+            }
+        }
     }
 
     if ($accion === 'password') {
@@ -122,9 +138,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$st = $pdo->prepare('SELECT nombre, email, telefono, rol, creado_en, imagen, texto_alt FROM usuarios WHERE id = ?');
-$st->execute([$u['id']]);
+try {
+    $st = $pdo->prepare('SELECT nombre, email, telefono, rol, creado_en, imagen, texto_alt FROM usuarios WHERE id = ?');
+    $st->execute([$u['id']]);
+} catch (PDOException $e) {
+    if ($e->getCode() === '42S22') {
+        $st = $pdo->prepare('SELECT nombre, email, telefono, rol, creado_en FROM usuarios WHERE id = ?');
+        $st->execute([$u['id']]);
+    } else {
+        throw $e;
+    }
+}
 $perfil = $st->fetch();
+if ($perfil && !isset($perfil['imagen'])) {
+    $perfil['imagen'] = null;
+    $perfil['texto_alt'] = null;
+}
 $pendiente = Contacto::pendiente((int) $u['id']);
 
 $st = $pdo->prepare(

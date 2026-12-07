@@ -4,15 +4,16 @@ require_once __DIR__ . '/../../core/bootstrap.php';
 Auth::iniciar();
 
 $errores = [];
-$datos = ['nombre'=>'','email'=>'','telefono'=>'','rol'=>'vecino'];
+$datos = ['nombre'=>'','email'=>'','telefono'=>'','rol'=>'vecino','categoria_id'=>''];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $datos = [
-        'nombre'   => trim($_POST['nombre'] ?? ''),
-        'email'    => trim($_POST['email'] ?? ''),
-        'telefono' => trim($_POST['telefono'] ?? ''),
-        'rol'      => $_POST['rol'] ?? 'vecino',
+        'nombre'       => trim($_POST['nombre'] ?? ''),
+        'email'        => trim($_POST['email'] ?? ''),
+        'telefono'     => trim($_POST['telefono'] ?? ''),
+        'rol'          => $_POST['rol'] ?? 'vecino',
+        'categoria_id' => $_POST['categoria_id'] ?? '',
     ];
     $pass  = $_POST['password'] ?? '';
     $pass2 = $_POST['password2'] ?? '';
@@ -29,6 +30,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($pass !== $pass2)  $errores['password2'] = 'Las contraseñas no coinciden.';
     if (!$mayor)    $errores['mayor_de_edad'] = 'Debes confirmar que eres mayor de edad.';
     if (!$terminos) $errores['terminos'] = 'Debes aceptar los términos.';
+
+    // Validar categoría si es profesional
+    if ($datos['rol'] === 'profesional') {
+        $catId = (int) $datos['categoria_id'];
+        if ($catId <= 0) {
+            $errores['categoria_id'] = 'Debes elegir una categoría.';
+        } else {
+            $pdo = Database::get();
+            $st = $pdo->prepare('SELECT id FROM categorias WHERE id = ? AND activa = 1');
+            $st->execute([$catId]);
+            if (!$st->fetch()) {
+                $errores['categoria_id'] = 'Categoría no válida.';
+            }
+        }
+    }
 
     $errores += $v->errores();
 
@@ -61,10 +77,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $uid = (int) $pdo->lastInsertId();
 
             if ($datos['rol'] === 'profesional') {
+                $catId = (int) $datos['categoria_id'];
                 $pdo->prepare(
                     'INSERT INTO profesionales (usuario_id, categoria_id, zona, descripcion, anios_experiencia, nivel, estado)
-                     VALUES (?, 1, ?, ?, 0, 0, ?)'
-                )->execute([$uid, 'Por definir', 'Perfil en construcción.', 'retirado']);
+                     VALUES (?, ?, ?, ?, 0, 0, ?)'
+                )->execute([$uid, $catId, 'Por definir', 'Perfil en construcción.', 'retirado']);
             }
             header('Location: ' . u('app/auth/confirmar.php') . '?pendiente=1&token=' . urlencode($token));
             exit;
@@ -126,6 +143,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <label><input type="radio" name="rol" value="profesional" <?= $datos['rol']==='profesional'?'checked':'' ?>> Profesional</label>
         </div>
       </fieldset>
+
+      <div class="registration-field categoria-field" id="categoria-field" style="<?= $datos['rol'] !== 'profesional' ? 'display:none' : '' ?>">
+        <label>Categoría principal
+          <select name="categoria_id" required>
+            <option value="">Elige tu especialidad</option>
+            <?php
+            $pdo = Database::get();
+            $cats = $pdo->query('SELECT id, nombre FROM categorias WHERE activa = 1 ORDER BY nombre')->fetchAll();
+            foreach ($cats as $c): ?>
+              <option value="<?= (int) $c['id'] ?>" <?= (int) $datos['categoria_id'] === (int) $c['id'] ? 'selected' : '' ?>>
+                <?= htmlspecialchars($c['nombre']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+          <?php if (isset($errores['categoria_id'])): ?><em class="error"><?= $errores['categoria_id'] ?></em><?php endif; ?>
+        </label>
+      </div>
 
       <div class="registration-field">
         <label for="registro-password">Contraseña</label>
@@ -191,5 +225,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <p class="register-login-link">¿Ya tienes cuenta? <a href="<?= u('app/auth/login.php') ?>">Inicia sesión</a></p>
 </main>
 <script src="<?= u('resources/js/password-toggle.js') ?>" defer></script>
+<script>
+document.querySelectorAll('input[name="rol"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+        var field = document.getElementById('categoria-field');
+        var select = field ? field.querySelector('select') : null;
+        if (this.value === 'profesional') {
+            field.style.display = '';
+            if (select) select.required = true;
+        } else {
+            field.style.display = 'none';
+            if (select) select.required = false;
+        }
+    });
+});
+</script>
 </body>
 </html>

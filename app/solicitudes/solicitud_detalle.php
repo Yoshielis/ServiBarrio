@@ -67,14 +67,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($accion === 'aceptar' && $esProf && $s['estado'] === 'pendiente') {
-        $monto = (float) str_replace(',', '.', trim($_POST['monto'] ?? ''));
-        if ($monto <= 0 || $monto > 100000) {
-            $error = 'Indica un monto acordado válido, mayor que 0 y menor que 100000.';
+        $montoStr = trim($_POST['monto'] ?? '');
+        if (!preg_match('/^\d+(\.\d{1,2})?$/', $montoStr)) {
+            $error = 'Monto inválido. Usa formato 123.45 (máx. 2 decimales).';
         } else {
-            $pdo->prepare(
-                'UPDATE solicitudes SET estado = ?, monto_acordado = ? WHERE id = ? AND estado = ?'
-            )->execute(['aceptada', $monto, $id, 'pendiente']);
-            $aviso = 'Solicitud aceptada. Monto acordado: $' . number_format($monto, 2) . '.';
+            $monto = round((float) $montoStr, 2);
+            if ($monto <= 0 || $monto > 100000) {
+                $error = 'Monto fuera de rango (0.01 - 100000).';
+            } else {
+                $pdo->prepare(
+                    'UPDATE solicitudes SET estado = ?, monto_acordado = ? WHERE id = ? AND estado = ?'
+                )->execute(['aceptada', $monto, $id, 'pendiente']);
+                $aviso = 'Solicitud aceptada. Monto acordado: $' . number_format($monto, 2) . '.';
+            }
         }
     }
 
@@ -188,9 +193,9 @@ else              require __DIR__ . '/../../resources/partials/nav_vecino.php';
 
     <?php if ($esProf && $s['estado'] === 'pendiente'): ?>
       <label class="monto-acuerdo">Monto acordado (USD)
-        <input type="number" name="monto" min="0.01" max="100000" step="0.01"
+        <input type="text" name="monto" inputmode="decimal" pattern="\d+(\.\d{1,2})?"
                value="<?= $s['monto_acordado'] !== null ? htmlspecialchars((string) $s['monto_acordado'], ENT_QUOTES, 'UTF-8') : '' ?>"
-               placeholder="Ej. 45.00">
+               placeholder="Ej. 45.00" title="Formato: 123.45 (máx. 2 decimales)" required>
       </label>
       <button class="btn" name="accion" value="aceptar">Aceptar con este monto</button>
       <button class="btn secundario" name="accion" value="rechazar">Rechazar</button>
