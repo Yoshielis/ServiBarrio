@@ -1,0 +1,3 @@
+ALTER TABLE `usuarios`
+  ADD COLUMN `imagen` VARCHAR(500) DEFAULT NULL AFTER `telefono`,
+  ADD COLUMN `texto_alt` VARCHAR(160) DEFAULT NULL AFTER `imagen`;

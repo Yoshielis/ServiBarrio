@@ -4,7 +4,7 @@
 <title>No encontrado · ServiBarrio</title>
 <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>"></head>
 <body>
-<a class="auth-brand sb-brand" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a>
+<?php require __DIR__ . '/nav_role.php'; ?>
 <main>
   <h1>No encontramos esa página</h1>
   <p>El perfil no existe, fue retirado o su cuenta está inactiva.</p>

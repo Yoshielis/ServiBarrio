@@ -56,8 +56,10 @@ $niveles = [1=>'Principiante',2=>'Estudiante',3=>'Técnico verificado',4=>'Espec
   <?php if ($aviso): ?><p class="exito"><?= htmlspecialchars($aviso) ?></p><?php endif; ?>
   <?php foreach ($errores as $e): ?><p class="error"><?= htmlspecialchars($e) ?></p><?php endforeach; ?>
 
-  <form method="post">
-    <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+  <details class="form-disclosure">
+    <summary class="btn mini">Solicitar ascenso</summary>
+    <form method="post">
+      <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
     <label>Nivel solicitado
       <select name="nivel_solicitado">
         <?php foreach ($niveles as $n => $lbl): if ($n <= (int) $prof['nivel']) continue; ?>
@@ -68,8 +70,9 @@ $niveles = [1=>'Principiante',2=>'Estudiante',3=>'Técnico verificado',4=>'Espec
     <label>Justificación (experiencia, documentos, referencias)
       <textarea name="justificacion" rows="6" required></textarea>
     </label>
-    <button class="btn">Enviar solicitud</button>
-  </form>
+      <button class="btn">Enviar solicitud</button>
+    </form>
+  </details>
 
   <h2>Historial</h2>
   <table class="tabla">

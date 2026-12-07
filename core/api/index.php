@@ -45,7 +45,9 @@ if (($partes[0] ?? '') === 'v1') {
     array_shift($partes); // Soporta /api/v1/... además de /api/index.php/v1/...
 }
 $recurso = $partes[0] ?? '';
-$id      = isset($partes[1]) && ctype_digit($partes[1]) ? (int) $partes[1] : null;
+$idProvisto = array_key_exists(1, $partes);
+$idInvalido = $idProvisto && ($partes[1] === '' || !ctype_digit($partes[1]));
+$id      = $idProvisto && !$idInvalido ? (int) $partes[1] : null;
 $pdo     = Database::get();
 $auth    = Auth::usuarioApi();
 
@@ -55,10 +57,12 @@ try {
         case 'auth':
             if ($metodo !== 'POST') responder(405, ['error' => 'Método no permitido.']);
             $d = entrada();
+            $email = is_string($d['email'] ?? null) ? $d['email'] : '';
+            $password = is_string($d['password'] ?? null) ? $d['password'] : '';
             $st = $pdo->prepare('SELECT id, password_hash, activo, email_confirmado FROM usuarios WHERE email = ?');
-            $st->execute([$d['email'] ?? '']);
+            $st->execute([$email]);
             $u = $st->fetch();
-            if (!$u || !password_verify($d['password'] ?? '', $u['password_hash'])) {
+            if (!$u || !password_verify($password, $u['password_hash'])) {
                 responder(401, ['error' => 'Credenciales inválidas.']);
             }
             if (!$u['activo'] || !$u['email_confirmado']) {
@@ -72,6 +76,8 @@ try {
             responder(201, ['token' => $token, 'expira_en_horas' => 12]);
 
         case 'profesionales':
+            if ($idInvalido) responder(404, ['error' => 'Profesional no encontrado.']);
+
             if ($metodo === 'GET' && $id === null) {
                 $q = trim($_GET['q'] ?? '');
                 $categoria = (int) ($_GET['categoria'] ?? 0);
@@ -117,6 +123,7 @@ try {
 
         case 'solicitudes':
             if (!$auth) responder(401, ['error' => 'Token requerido.']);
+            if ($idInvalido) responder(404, ['error' => 'Solicitud no encontrada.']);
 
             if ($metodo === 'GET' && $id === null) {
                 $sql = 'SELECT s.id, s.estado, s.descripcion, s.creado_en, p.id AS profesional_id
@@ -154,20 +161,32 @@ try {
             if ($metodo === 'POST') {
                 if ($auth['rol'] !== 'vecino') responder(403, ['error' => 'Solo un vecino puede crear solicitudes.']);
                 $d = entrada();
-                $v = (new Validador())
-                    ->requerido('profesional_id', (string) ($d['profesional_id'] ?? ''))
-                    ->requerido('descripcion', $d['descripcion'] ?? '')
-                    ->minimo('descripcion', $d['descripcion'] ?? '', 20);
-                if ($v->errores()) responder(422, ['errores' => $v->errores()]);
 
+                $profesionalIdRaw = $d['profesional_id'] ?? '';
+                $profesionalIdValido = (is_int($profesionalIdRaw) && $profesionalIdRaw > 0)
+                    || (is_string($profesionalIdRaw) && ctype_digit($profesionalIdRaw) && (int) $profesionalIdRaw > 0);
+                $descripcion = is_string($d['descripcion'] ?? null) ? trim($d['descripcion']) : '';
+
+                $errores = [];
+                if (!$profesionalIdValido) {
+                    $errores['profesional_id'] = 'Este campo es obligatorio.';
+                }
+                if ($descripcion === '') {
+                    $errores['descripcion'] = 'Este campo es obligatorio.';
+                } elseif (mb_strlen($descripcion) < 20) {
+                    $errores['descripcion'] = 'Debe tener al menos 20 caracteres.';
+                }
+                if ($errores) responder(422, ['errores' => $errores]);
+
+                $profesionalId = (int) $profesionalIdRaw;
                 $st = $pdo->prepare('SELECT id FROM profesionales WHERE id = ? AND estado = ?');
-                $st->execute([(int) $d['profesional_id'], 'publicado']);
+                $st->execute([$profesionalId, 'publicado']);
                 if (!$st->fetch()) responder(422, ['errores' => ['profesional_id' => 'Profesional no disponible.']]);
 
                 $pdo->prepare(
                     'INSERT INTO solicitudes (usuario_id, profesional_id, descripcion, estado)
                      VALUES (?, ?, ?, ?)'
-                )->execute([$auth['id'], (int) $d['profesional_id'], trim($d['descripcion']), 'pendiente']);
+                )->execute([$auth['id'], $profesionalId, $descripcion, 'pendiente']);
 
                 responder(201, ['data' => ['id' => (int) $pdo->lastInsertId(), 'estado' => 'pendiente']]);
             }
@@ -218,7 +237,7 @@ try {
                 if ($s['estado'] === 'completada') {
                     responder(409, ['error' => 'Una solicitud completada no se puede cancelar.']);
                 }
-                self::cancelarOrdenDeSolicitud($pdo, $id);
+                cancelarOrdenDeSolicitud($pdo, $id);
                 // Desactivación lógica: se conserva el historial
                 $pdo->prepare('UPDATE solicitudes SET estado = ? WHERE id = ?')->execute(['cancelada', $id]);
                 responder(200, ['data' => ['id' => $id, 'estado' => 'cancelada']]);

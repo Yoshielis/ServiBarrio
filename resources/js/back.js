@@ -1,5 +1,14 @@
-document.addEventListener('click', function (event) {
-  if (!event.target.closest('[data-back]')) return;
-  if (window.history.length > 1) window.history.back();
-  else window.location.href = 'index.php';
-});
+(() => {
+  document.querySelectorAll('[data-back]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const referrer = document.referrer;
+      const fallback = button.dataset.backFallback;
+
+      if (referrer && new URL(referrer).origin === window.location.origin) {
+        window.history.back();
+      } else {
+        window.location.assign(fallback);
+      }
+    });
+  });
+})();

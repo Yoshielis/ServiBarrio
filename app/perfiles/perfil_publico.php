@@ -7,7 +7,7 @@ $pdo = Database::get();
 $id  = (int) ($_GET['id'] ?? 0);
 
 $st = $pdo->prepare(
-    'SELECT p.*, u.nombre, u.email, c.nombre AS categoria
+    'SELECT p.*, u.nombre, u.email, u.imagen, u.texto_alt, c.nombre AS categoria
        FROM profesionales p
        JOIN usuarios u   ON u.id = p.usuario_id
        JOIN categorias c ON c.id = p.categoria_id
@@ -69,30 +69,18 @@ $u       = Auth::usuario();
 </head>
 <body>
 
-
-
-<header>
-  <a class="marca" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a>
-  <div class="header-acciones">
-    <?php require __DIR__ . '/../../resources/partials/back.php'; ?>
-  <details class="nav-menu">
-    <summary aria-label="Abrir menú"><span class="menu-icon" aria-hidden="true"></span><span>Menú</span></summary>
-    <nav aria-label="Navegación">
-      <?php if ($u): ?>
-        <?php if ($u['rol'] === 'vecino'): ?><a href="<?= u('app/solicitudes/mis-solicitudes.php') ?>">Mis solicitudes</a><a href="<?= u('app/reclamos/mis-reclamos.php') ?>">Mis reclamos</a><?php endif; ?>
-        <?php if ($u['rol'] === 'profesional'): ?><a href="<?= u('app/solicitudes/bandeja_solicitudes.php') ?>">Solicitudes</a><a href="<?= u('app/perfiles/mis-servicios.php') ?>">Mis servicios</a><a href="<?= u('app/perfiles/portafolio.php') ?>">Portafolio</a><?php endif; ?>
-        <?php if ($u['rol'] === 'admin'): ?><a href="<?= u('app/admin/index.php') ?>">Panel admin</a><?php endif; ?>
-        <a href="<?= u('app/perfiles/mi-cuenta.php') ?>">Mi cuenta</a><a class="btn-logout" href="<?= u('app/auth/logout.php') ?>">Cerrar sesión</a>
-      <?php else: ?><a href="<?= u('app/auth/login.php') ?>">Iniciar sesión</a><a class="btn pequeno" href="<?= u('app/auth/registro.php') ?>">Crear cuenta</a><?php endif; ?>
-    </nav>
-  </details>
-  </div>
-</header>
+<?php require __DIR__ . '/../../resources/partials/nav_role.php'; ?>
 
 <main>
   <p class="migas"><a href="<?= u('index.php') ?>">Inicio</a> › <?= e($p['categoria']) ?> › <?= e($p['nombre']) ?></p>
 
-  <section class="hero">
+  <section class="hero professional-profile-hero">
+    <?php if (!empty($p['imagen'])): ?>
+      <img class="professional-profile-image"
+           src="<?= e(Imagen::url((string) $p['imagen'])) ?>"
+           alt="<?= e((string) ($p['texto_alt'] ?: $p['nombre'])) ?>"
+           width="96" height="96" loading="eager">
+    <?php endif; ?>
     <span class="nivel nivel-<?= $nivel ?>"><?= e($niveles[$nivel] ?? 'Sin verificar') ?></span>
     <h1 style="margin-top:.6rem"><?= e($p['nombre']) ?></h1>
     <div class="meta" style="color:var(--gris);display:flex;flex-wrap:wrap;gap:.35rem .9rem;margin-bottom:1rem">
@@ -104,7 +92,7 @@ $u       = Auth::usuario();
     <p><?= nl2br(e($p['descripcion'])) ?></p>
 
     <?php if ($u && (int) $u['id'] === (int) $p['usuario_id']): ?>
-      <a class="btn secundario" href="<?= u('app/perfiles/mis-servicios.php') ?>">Editar mi perfil</a>
+      <a class="btn secundario" href="<?= u('app/perfiles/perfil_publicar.php') ?>">Editar mi perfil</a>
     <?php elseif ($u && $u['rol'] === 'vecino' && (int) $p['acepta_solicitudes'] === 1): ?>
       <a class="btn" href="<?= u('app/solicitudes/solicitud-crear.php') ?>?profesional=<?= $id ?>">Solicitar servicio</a>
     <?php elseif ($u && $u['rol'] === 'vecino'): ?>

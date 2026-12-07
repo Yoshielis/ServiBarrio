@@ -2,82 +2,64 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../core/bootstrap.php';
 
-/**
- * Cuatro integrantes. No se inventan nombres, correos, cédulas ni fotos reales.
- * Reemplaza los datos POR DEFINIR y la imagen placeholder por foto real.
- */
+
 $miembros = [
     [
         'id' => 1,
-        'nombre' => 'Integrante 1',
-        'rol' => 'Rol por definir',
-        'inicial' => 'I1',
-        'color' => '#2e1a0f',
-        'imagen' => 'resources/img/miembros/integrante-1.svg',
-        'alt' => 'Foto pendiente de Integrante 1',
-        'ubicacion' => 'Por definir',
-        'bio' => 'Añade aquí tu presentación, formación, experiencia, enfoque de trabajo y responsabilidad en ServiBarrio.',
-        'responsabilidades' => ['Análisis y alcance', 'UWE', 'Trazabilidad'],
-        'contribucion' => 'Contribución por documentar: requisitos, casos de uso, evidencia, prueba.',
-        'evidencia' => ['docs/requisitos.md', 'docs/uwe', 'docs/trazabilidad.md'],
-        'decisiones' => 'Por documentar.',
+        'nombre' => 'Onassis Alvarez',
+        'rol' => 'Tester y Lider',
+        'inicial' => 'OA',
+        'color' => '#5a1d6a',
+        'imagen' => 'resources/img/miembros/Onii.jpeg',
+        'alt' => 'Onassis Alvarez',
+        'ubicacion' => 'Mañanitas, Panamá',
+        'bio' => 'Programador en linux, analista de sistemas y Auditorias',
+        'responsabilidades' => ['Análisis y alcance', 'Testing', 'Trazabilidad'],
         'email' => '',
         'github' => '',
-        'sustentacion' => 'Explicar qué revisó, qué implementó y qué prueba valida.',
+
     ],
     [
         'id' => 2,
-        'nombre' => 'Integrante 2',
-        'rol' => 'Rol por definir',
-        'inicial' => 'I2',
-        'color' => '#4a2c1a',
-        'imagen' => 'resources/img/miembros/integrante-2.svg',
-        'alt' => 'Foto pendiente de Integrante 2',
-        'ubicacion' => 'Por definir',
-        'bio' => 'Añade aquí tu presentación, formación, experiencia, enfoque de trabajo y responsabilidad en ServiBarrio.',
-        'responsabilidades' => ['Backend PHP', 'PDO', 'Autenticación'],
-        'contribucion' => 'Contribución por documentar: PHP, roles, sesiones, CSRF, API.',
-        'evidencia' => ['src/', 'api/', 'docs/api.md'],
-        'decisiones' => 'Por documentar.',
-        'email' => '',
-        'github' => '',
-        'sustentacion' => 'Explicar backend, control acceso y errores.',
+        'nombre' => 'Josephine Martínez',
+        'rol' => 'estratega de contenido, UX y developer',
+        'inicial' => 'JM',
+        'color' => '#0d9e92',
+        'imagen' => 'resources/img/miembros/yosh.jpg',
+        'alt' => 'Josephine Martínez',
+        'ubicacion' => 'Don Bosco, veranillo, Panamá',
+        'bio' => 'Diseñadora de experiencia de usuario, desarrolladora web y estratega de contenido.',
+        'responsabilidades' => ['Backend PHP', 'QA', 'Base de datos'],
+        'email' => 'josemartsaa@gmail.com',
+        'github' => 'https://github.com/Yoshielis',
     ],
     [
         'id' => 3,
-        'nombre' => 'Integrante 3',
-        'rol' => 'Rol por definir',
-        'inicial' => 'I3',
-        'color' => '#7a4f33',
+        'nombre' => 'Kahil Reyna',
+        'rol' => 'desarrollador backend',
+        'inicial' => 'KR',
+        'color' => '#930000',
         'imagen' => 'resources/img/miembros/integrante-3.svg',
-        'alt' => 'Foto pendiente de Integrante 3',
-        'ubicacion' => 'Por definir',
-        'bio' => 'Añade aquí tu presentación, formación, experiencia, enfoque de trabajo y responsabilidad en ServiBarrio.',
-        'responsabilidades' => ['Frontend', 'CSS', 'UX accesible'],
-        'contribucion' => 'Contribución por documentar: interfaces, prototipos, accesibilidad, diseño.',
-        'evidencia' => ['inicio.php', 'css/', 'docs/prototipos'],
-        'decisiones' => 'Por documentar.',
+        'alt' => 'Kahil Reyna',
+        'ubicacion' => 'Chorrera, Panamá',
+        'bio' => 'Ingeniero enfocado en diseñar software intuitivo y accesibles para usuarios',
+        'responsabilidades' => ['Backend PHP', 'Autenticación', 'UX accesible'],
         'email' => '',
         'github' => '',
-        'sustentacion' => 'Explicar navegación, móvil, computadora, accesibilidad.',
     ],
     [
         'id' => 4,
-        'nombre' => 'Integrante 4',
-        'rol' => 'Rol por definir',
-        'inicial' => 'I4',
-        'color' => '#a8321f',
-        'imagen' => 'resources/img/miembros/integrante-4.svg',
-        'alt' => 'Foto pendiente de Integrante 4',
-        'ubicacion' => 'Por definir',
-        'bio' => 'Añade aquí tu presentación, formación, experiencia, enfoque de trabajo y responsabilidad en ServiBarrio.',
-        'responsabilidades' => ['Base de datos', 'SQL', 'QA'],
-        'contribucion' => 'Contribución por documentar: SQL, migraciones, seeds, pruebas, evidencia.',
-        'evidencia' => ['sql/', 'tests/', 'docs/pruebas.md'],
-        'decisiones' => 'Por documentar.',
+        'nombre' => 'Gabriela Suazo',
+        'rol' => 'desarrollador frontend',
+        'inicial' => 'GS',
+        'color' => '#1f2fa8',
+        'imagen' => 'resources/img/miembros/Gabi.jpeg',
+        'alt' => 'Gabriela Suazo',
+        'ubicacion' => 'San Miguelito, Panamá',
+        'bio' => 'Dedicada al detalle y al estilo en cada proyecto para aportar elegancia y credebilidad.',
+        'responsabilidades' => ['Frontend', 'UX', 'QA'],
         'email' => '',
         'github' => '',
-        'sustentacion' => 'Explicar BD, CRUD, pagos, reclamos, pruebas.',
     ],
 ];
 ?>
@@ -88,6 +70,7 @@ $miembros = [
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Miembros · ServiBarrio</title>
   <meta name="description" content="Conoce a los 4 integrantes de ServiBarrio, sus roles, responsabilidades, contribuciones y evidencia.">
+  <link rel="icon" href="<?= u('favicon.ico') ?>">
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
   <link rel="stylesheet" href="<?= u('resources/css/inicio.css') ?>">
   <link rel="stylesheet" href="<?= u('resources/css/miembros.css') ?>">
@@ -96,13 +79,16 @@ $miembros = [
 
 
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
+<?php if (Auth::usuario()): ?>
+  <?php require __DIR__ . '/../../resources/partials/nav_role.php'; ?>
+<?php else: ?>
 <header class="landing-nav">
   <a class="landing-brand" href="<?= u('app/paginas/inicio.php') ?>"><img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44"><span>ServiBarrio</span></a>
   <div class="header-acciones">
     <?php require __DIR__ . '/../../resources/partials/back.php'; ?>
     <nav><a href="<?= u('app/paginas/inicio.php') ?>">Inicio</a><a href="<?= u('index.php') ?>">Directorio</a><a href="#equipo">Equipo</a><a href="<?= u('app/paginas/terminos.php') ?>">Términos</a><a href="<?= u('app/paginas/privacidad.php') ?>">Privacidad</a></nav>
   </div>
-</header>
+</header><?php endif; ?>
 <main id="contenido">
   <section class="members-hero">
     <p class="eyebrow">Proyecto semestral · 4 integrantes</p>
@@ -128,7 +114,7 @@ $miembros = [
         <div class="member-body">
           <p class="member-role"><?= e($m['rol']) ?></p>
           <h2><?= e($m['nombre']) ?></h2>
-          <p class="member-location">📍 <?= e($m['ubicacion']) ?></p>
+          <p class="member-location"> <?= e($m['ubicacion']) ?></p>
           <p class="member-bio"><?= e($m['bio']) ?></p>
 
           <section class="member-block">
@@ -136,30 +122,10 @@ $miembros = [
             <ul class="tag-list"><?php foreach ($m['responsabilidades'] as $r): ?><li><?= e($r) ?></li><?php endforeach; ?></ul>
           </section>
 
-          <section class="member-block">
-            <h3>Contribución</h3>
-            <p><?= e($m['contribucion']) ?></p>
-          </section>
-
-          <section class="member-block">
-            <h3>Evidencia / enlaces</h3>
-            <ul class="evidence-list"><?php foreach ($m['evidencia'] as $ev): ?><li><code><?= e($ev) ?></code></li><?php endforeach; ?></ul>
-          </section>
-
-          <section class="member-block">
-            <h3>Decisiones</h3>
-            <p><?= e($m['decisiones']) ?></p>
-          </section>
-
-          <section class="member-block">
-            <h3>Sustentación individual</h3>
-            <p><?= e($m['sustentacion']) ?></p>
-          </section>
-
           <div class="member-links">
             <?php if ($m['email'] !== ''): ?><a href="mailto:<?= e($m['email']) ?>">Correo</a><?php endif; ?>
             <?php if ($m['github'] !== ''): ?><a href="<?= e($m['github']) ?>" rel="noopener noreferrer">GitHub</a><?php endif; ?>
-            <span class="pending">Sin datos sensibles · completar datos reales</span>
+            
           </div>
         </div>
       </article>

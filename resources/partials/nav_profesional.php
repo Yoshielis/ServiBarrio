@@ -1,5 +1,10 @@
 <?php
 $u = Auth::usuario();
+$stPerfil = Database::get()->prepare(
+    "SELECT id FROM profesionales WHERE usuario_id = ? AND estado = 'publicado' LIMIT 1"
+);
+$stPerfil->execute([(int) $u['id']]);
+$miInicioId = (int) $stPerfil->fetchColumn();
 ?>
 <header class="cabecera header-profesional header-role" data-role="profesional">
   <a class="marca" href="<?= u('app/paginas/inicio.php') ?>">
@@ -11,6 +16,9 @@ $u = Auth::usuario();
     <summary aria-label="Abrir menú"><span class="menu-icon" aria-hidden="true"></span><span>Menú</span></summary>
     <nav class="nav-publica" aria-label="Funciones de profesional">
       <a href="<?= u('index.php') ?>">Buscar</a>
+      <?php if ($miInicioId > 0): ?>
+        <a href="<?= u('app/perfiles/perfil_publico.php') ?>?id=<?= $miInicioId ?>">Mi Inicio</a>
+      <?php endif; ?>
       <a href="<?= u('app/solicitudes/bandeja_solicitudes.php') ?>">Solicitudes</a>
       <a href="<?= u('app/perfiles/mis-servicios.php') ?>">Mis servicios</a>
       <a href="<?= u('app/perfiles/perfil_publicar.php') ?>">Mi perfil</a>

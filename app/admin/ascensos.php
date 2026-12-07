@@ -6,6 +6,7 @@ Auth::exigirRol('admin');
 $u = Auth::usuario();
 $pdo = Database::get();
 $aviso = '';
+$error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
@@ -17,7 +18,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $st->execute([$aid, 'pendiente']);
     $a = $st->fetch();
 
-    if ($a && in_array($decision, ['aprobado','rechazado'], true)) {
+    if ($a && $decision === 'rechazado' && $nota === '') {
+        $error = 'El motivo es obligatorio al rechazar.';
+    } elseif ($a && in_array($decision, ['aprobado','rechazado'], true)) {
         $pdo->beginTransaction();
         $pdo->prepare(
             'UPDATE ascensos SET estado = ?, revisado_por = ?, revisado_en = NOW(), nota_admin = ? WHERE id = ?'
@@ -47,6 +50,8 @@ $pendientes = $st->fetchAll();
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ascensos · ServiBarrio</title>
+  <link rel="icon" href="<?= u('favicon.ico') ?>">
+
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body>
@@ -54,6 +59,7 @@ $pendientes = $st->fetchAll();
 <main class="panel">
   <h1>Ascensos pendientes</h1>
   <?php if ($aviso): ?><p class="exito"><?= htmlspecialchars($aviso) ?></p><?php endif; ?>
+  <?php if ($error): ?><p class="error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 
   <?php if (!$pendientes): ?>
     <p class="vacio">No hay solicitudes de ascenso pendientes.</p>
@@ -64,13 +70,16 @@ $pendientes = $st->fetchAll();
           <h2><?= htmlspecialchars($a['nombre']) ?></h2>
           <p>Nivel actual <?= (int) $a['nivel_actual'] ?> → solicita <?= (int) $a['nivel_solicitado'] ?></p>
           <p><?= nl2br(htmlspecialchars($a['justificacion'])) ?></p>
-          <form method="post">
-            <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
-            <input type="hidden" name="id" value="<?= (int) $a['id'] ?>">
-            <label>Nota <input name="nota" maxlength="255"></label>
-            <button class="btn" name="decision" value="aprobado">Aprobar</button>
-            <button class="btn secundario" name="decision" value="rechazado">Rechazar</button>
-          </form>
+          <details class="form-disclosure">
+            <summary class="btn mini">Revisar ascenso</summary>
+            <form method="post">
+              <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+              <input type="hidden" name="id" value="<?= (int) $a['id'] ?>">
+              <label>Nota <input name="nota" maxlength="255"></label>
+              <button class="btn" name="decision" value="aprobado">Aprobar</button>
+              <button class="btn secundario" name="decision" value="rechazado">Rechazar</button>
+            </form>
+          </details>
         </li>
       <?php endforeach; ?>
     </ul>

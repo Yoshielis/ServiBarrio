@@ -82,17 +82,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <?php foreach ($errores as $e): ?><p class="error"><?= htmlspecialchars($e) ?></p><?php endforeach; ?>
 
   <?php if ($pagoReclamable && !$duplicado): ?>
-    <form method="post">
-      <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
-      <input type="hidden" name="solicitud" value="<?= (int) $sid ?>">
-      <label>Explica qué ocurrió
-        <textarea name="motivo" rows="6" required minlength="30" maxlength="2000"><?= htmlspecialchars($motivo, ENT_QUOTES, 'UTF-8') ?></textarea>
-      </label>
-      <p class="nota">Mínimo 30 caracteres. Describe hecho, fecha, lo acordado, daño/no entrega, y qué pides. No incluyas datos sensibles.</p>
-      <button class="btn">Enviar reclamo</button>
-    </form>
+    <details class="form-disclosure">
+      <summary class="btn mini">Abrir reclamo</summary>
+      <form method="post">
+        <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
+        <input type="hidden" name="solicitud" value="<?= (int) $sid ?>">
+        <label>Explica qué ocurrió
+          <textarea name="motivo" rows="6" required minlength="30" maxlength="2000"><?= htmlspecialchars($motivo, ENT_QUOTES, 'UTF-8') ?></textarea>
+        </label>
+        <p class="nota">Mínimo 30 caracteres. Describe hecho, fecha, lo acordado, daño/no entrega, y qué pides. No incluyas datos sensibles.</p>
+        <button class="btn">Enviar reclamo</button>
+      </form>
+    </details>
   <?php else: ?>
-    <p class="nota">No se puede abrir formulario. Necesita una orden `retenida` o `liberada`, sin reclamo abierto/en revisión.</p>
+    <p class="nota">No se puede abrir reclamo. Necesita una orden retenida o liberada, sin reclamo abierto o en revisión.</p>
   <?php endif; ?>
 
   <p><a class="btn secundario" href="<?= u('app/solicitudes/solicitud_detalle.php') ?>?id=<?= (int) $sid ?>">Volver a la solicitud</a></p>
