@@ -27,7 +27,26 @@ $solicitudes = $st->fetchAll();
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body>
-<?php require __DIR__ . '/../../resources/partials/nav_vecino.php'; ?>
+<header class="cabecera header-mi-cuenta header-role" data-role="<?= htmlspecialchars($u['rol'], ENT_QUOTES, 'UTF-8') ?>">
+  <a class="marca" href="<?= $u['rol'] === 'admin' ? u('app/admin/index.php') : u('app/paginas/inicio.php') ?>">
+    <img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44" loading="eager" decoding="async">
+    <span>ServiBarrio</span><small class="role-badge"><?= htmlspecialchars(ucfirst($u['rol']), ENT_QUOTES, 'UTF-8') ?></small>
+  </a>
+  <div class="header-acciones">
+    <?php require __DIR__ . '/../../resources/partials/back.php'; ?>
+    <details class="nav-menu">
+      <summary aria-label="Abrir menú"><span class="menu-icon" aria-hidden="true"></span><span>Menú</span></summary>
+      <nav class="nav-publica" aria-label="Mi cuenta">
+        <a href="<?= u('index.php') ?>">Buscar</a>
+        <a href="<?= u('app/solicitudes/mis-solicitudes.php') ?>">Mis solicitudes</a>
+        <a href="<?= u('app/reclamos/mis-reclamos.php') ?>">Mis reclamos</a>
+        <a href="<?= u('app/perfiles/mi-cuenta.php') ?>">Mi cuenta</a>
+        <?php if ($u['rol'] === 'profesional'): ?><a href="<?= u('app/perfiles/mis-servicios.php') ?>">Mis servicios</a><a href="<?= u('app/perfiles/portafolio.php') ?>">Portafolio</a><?php endif; ?>
+        <a class="btn-logout" href="<?= u('app/auth/logout.php') ?>">Cerrar sesión</a>
+      </nav>
+    </details>
+  </div>
+</header>
 <main class="panel">
   <h1>Mis solicitudes</h1>
   <?php if (!$solicitudes): ?>

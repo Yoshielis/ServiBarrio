@@ -314,7 +314,7 @@ body.auth.register-page {
   padding:0 !important;
   background:#f7f5f1 !important;
 }
-.register-card {
+body.auth.register-page .register-card {
   width:min(calc(100% - 2rem),760px) !important;
   max-width:760px !important;
   margin:clamp(1.5rem,5vh,3.5rem) auto !important;
@@ -328,9 +328,9 @@ body.auth.register-page {
 .register-card > .eyebrow { margin:0 0 .4rem; }
 .register-card > h1 { margin:0 0 .5rem; }
 .register-intro { max-width:52ch; margin:0 auto 1.5rem; color:#5b4f45; }
-.register-page .registration-form {
+body.auth.register-page .registration-form {
   width:100% !important;
-  max-width:620px !important;
+  max-width:none !important;
   margin:0 auto !important;
   display:grid;
   gap:1.15rem;

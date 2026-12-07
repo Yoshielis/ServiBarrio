@@ -155,7 +155,6 @@ $faq = [
         <article><strong data-counter="6">6</strong><span>Etapas</span></article>
         <article><strong data-counter="100">100</strong><span>% SQL local</span></article>
       </div>
-      <p class="mini-note">MVC no obligatorio: se requiere separar presentación, lógica y acceso a datos.</p>
     </aside>
   </section>
 

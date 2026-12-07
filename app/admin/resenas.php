@@ -48,6 +48,12 @@ $sql .= ' ORDER BY r.creado_en DESC';
 $st = $pdo->prepare($sql);
 $st->execute($params);
 $resenas = $st->fetchAll();
+
+$estadosResena = [
+    'pendiente' => ['Pendiente', 'estado-pendiente'],
+    'publicada' => ['Publicada', 'estado-publicada'],
+    'oculta' => ['Oculta', 'estado-oculta'],
+];
 ?>
 <!doctype html>
 <html lang="es">
@@ -55,19 +61,27 @@ $resenas = $st->fetchAll();
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reseñas · ServiBarrio</title>
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body>
 
 <?php require __DIR__ . '/../../resources/partials/nav_admin.php'; ?>
-<main class="panel">
-  <h1>Reseñas</h1>
+<main class="panel admin-resenas">
+  <div class="admin-resenas-heading">
+    <div>
+      <p class="admin-resenas-kicker">Administración</p>
+      <h1>Moderación de reseñas</h1>
+      <p class="admin-resenas-intro">Revisa las opiniones de la comunidad y decide cuáles aparecen en los perfiles profesionales.</p>
+    </div>
+  </div>
+
   <?php if ($aviso): ?><p class="exito"><?= htmlspecialchars($aviso, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
   <?php if ($error): ?><p class="error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 
   <nav class="filtros-resenas" aria-label="Filtrar reseñas">
     <?php foreach (['pendiente' => 'Pendientes', 'publicada' => 'Publicadas', 'oculta' => 'Ocultas', 'todas' => 'Todas'] as $valor => $texto): ?>
       <a class="<?= $filtro === $valor ? 'activo' : '' ?>"
+         <?= $filtro === $valor ? 'aria-current="page"' : '' ?>
          href="<?= u('app/admin/resenas.php') ?>?estado=<?= urlencode($valor) ?>"><?= htmlspecialchars($texto, ENT_QUOTES, 'UTF-8') ?></a>
     <?php endforeach; ?>
   </nav>
@@ -75,20 +89,33 @@ $resenas = $st->fetchAll();
   <?php if (!$resenas): ?>
     <p class="vacio">No hay reseñas en esta vista.</p>
   <?php else: ?>
+    <section class="admin-resenas-list" aria-label="Reseñas para moderar">
     <?php foreach ($resenas as $r): ?>
       <article class="reclamo resena-admin">
-        <h2>
-          <?= str_repeat('★', (int) $r['calificacion']) ?><?= str_repeat('☆', 5 - (int) $r['calificacion']) ?>
-          · <?= htmlspecialchars((string) $r['profesional'], ENT_QUOTES, 'UTF-8') ?>
-        </h2>
-        <p class="meta">
-          De <?= htmlspecialchars((string) $r['vecino'], ENT_QUOTES, 'UTF-8') ?> ·
-          <?= htmlspecialchars((string) $r['creado_en'], ENT_QUOTES, 'UTF-8') ?> ·
-          estado: <strong><?= htmlspecialchars((string) $r['estado'], ENT_QUOTES, 'UTF-8') ?></strong>
-        </p>
-        <p><?= $r['comentario'] !== null && $r['comentario'] !== ''
+        <?php
+          $calificacion = max(0, min(5, (int) $r['calificacion']));
+          $estadoResena = $estadosResena[(string) $r['estado']] ?? [(string) $r['estado'], ''];
+        ?>
+        <div class="resena-admin-heading">
+          <div>
+            <p class="resena-admin-kicker">Profesional</p>
+            <h2><?= htmlspecialchars((string) $r['profesional'], ENT_QUOTES, 'UTF-8') ?></h2>
+          </div>
+          <div class="resena-admin-rating" aria-label="Calificación: <?= $calificacion ?> de 5">
+            <span class="resena-admin-stars" aria-hidden="true"><?= str_repeat('★', $calificacion) ?><?= str_repeat('☆', 5 - $calificacion) ?></span>
+            <strong><?= $calificacion ?>/5</strong>
+          </div>
+        </div>
+
+        <div class="resena-admin-meta">
+          <span>Vecino: <strong><?= htmlspecialchars((string) $r['vecino'], ENT_QUOTES, 'UTF-8') ?></strong></span>
+          <time><?= htmlspecialchars((string) $r['creado_en'], ENT_QUOTES, 'UTF-8') ?></time>
+          <span class="estado <?= htmlspecialchars($estadoResena[1], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($estadoResena[0], ENT_QUOTES, 'UTF-8') ?></span>
+        </div>
+
+        <div class="resena-admin-comment"><?= $r['comentario'] !== null && $r['comentario'] !== ''
               ? nl2br(htmlspecialchars((string) $r['comentario'], ENT_QUOTES, 'UTF-8'))
-              : '<em>Sin comentario.</em>' ?></p>
+              : '<em>Sin comentario.</em>' ?></div>
         <?php if (!empty($r['imagen'])): ?>
           <?php
             $imagenResena = Imagen::url($r['imagen']);
@@ -96,10 +123,12 @@ $resenas = $st->fetchAll();
                 ? $imagenResena
                 : '../' . $imagenResena;
           ?>
-          <p><img class="resena-imagen" src="<?= htmlspecialchars($srcResena, ENT_QUOTES, 'UTF-8') ?>"
-                  alt="<?= htmlspecialchars((string) ($r['texto_alt'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" loading="lazy"></p>
+          <figure class="resena-admin-media">
+            <img class="resena-imagen" src="<?= htmlspecialchars($srcResena, ENT_QUOTES, 'UTF-8') ?>"
+                 alt="<?= htmlspecialchars((string) ($r['texto_alt'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+          </figure>
         <?php endif; ?>
-        <form method="post" class="acciones">
+        <form method="post" class="acciones resena-admin-actions">
           <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
           <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
           <?php if ($r['estado'] !== 'publicada'): ?>
@@ -111,6 +140,7 @@ $resenas = $st->fetchAll();
         </form>
       </article>
     <?php endforeach; ?>
+    </section>
   <?php endif; ?>
 </main>
 </body>

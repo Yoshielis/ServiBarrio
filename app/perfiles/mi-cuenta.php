@@ -106,6 +106,11 @@ $historial = $st->fetchAll();
   <link rel="stylesheet" href="<?= u('resources/css/style.css') ?>">
 </head>
 <body>
+<?php if ($perfil['rol'] === 'profesional'): ?>
+  <?php require __DIR__ . '/../../resources/partials/nav_profesional.php'; ?>
+<?php elseif ($perfil['rol'] === 'admin'): ?>
+  <?php require __DIR__ . '/../../resources/partials/nav_admin.php'; ?>
+<?php else: ?>
 <header class="cabecera header-mi-cuenta header-role" data-role="<?= htmlspecialchars($perfil['rol'], ENT_QUOTES, 'UTF-8') ?>">
   <a class="marca" href="<?= $perfil['rol'] === 'admin' ? u('app/admin/index.php') : u('app/paginas/inicio.php') ?>">
     <img class="sb-brand-logo" src="<?= u('resources/img/icons/logo_servibarrio.png') ?>" alt="" width="44" height="44" loading="eager" decoding="async">
@@ -116,13 +121,15 @@ $historial = $st->fetchAll();
   <details class="nav-menu">
     <summary aria-label="Abrir menú"><span class="menu-icon" aria-hidden="true"></span><span>Menú</span></summary>
     <nav class="nav-publica" aria-label="Mi cuenta">
+      <a href="<?= u('index.php') ?>">Buscar</a>
       <a href="<?= u('app/solicitudes/mis-solicitudes.php') ?>">Mis solicitudes</a>
-      <?php if ($perfil['rol'] === 'profesional'): ?><a href="<?= u('app/perfiles/mis-servicios.php') ?>">Mis servicios</a><a href="<?= u('app/perfiles/portafolio.php') ?>">Portafolio</a><?php endif; ?>
+      <a href="<?= u('app/reclamos/mis-reclamos.php') ?>">Mis reclamos</a>
       <a class="btn-logout" href="<?= u('app/auth/logout.php') ?>">Cerrar sesión</a>
     </nav>
   </details>
   </div>
 </header>
+<?php endif; ?>
 
 <main class="cuenta">
 
@@ -259,31 +266,7 @@ $historial = $st->fetchAll();
           </form>
         </div>
       </details>
-
-      <details class="config-opcion" name="config-perfil">
-        <summary>Contraseña</summary>
-        <div class="config-opcion-cuerpo">
-          <p class="tarjeta-nota">Mínimo 8 caracteres. Se guarda cifrada.</p>
-          <form method="post" class="formulario">
-            <input type="hidden" name="csrf" value="<?= Auth::csrf() ?>">
-            <input type="hidden" name="accion" value="password">
-            <label>
-              <span>Contraseña actual</span>
-              <input type="password" name="actual" autocomplete="current-password" required>
-            </label>
-            <label>
-              <span>Nueva contraseña</span>
-              <input type="password" name="nueva" autocomplete="new-password" required>
-            </label>
-            <label>
-              <span>Repetir nueva</span>
-              <input type="password" name="nueva2" autocomplete="new-password" required>
-            </label>
-            <button class="btn">Cambiar contraseña</button>
-          </form>
-        </div>
-      </details>
-
+      
       <details class="config-opcion" name="config-perfil"<?= $pendiente ? ' open' : '' ?>>
         <summary>Correo y teléfono</summary>
         <div class="config-opcion-cuerpo">

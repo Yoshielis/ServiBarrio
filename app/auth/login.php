@@ -96,7 +96,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <button class="btn login-submit">Entrar</button>
     </form>
     <p class="login-signup">¿No tienes cuenta? <a href="<?= u('app/auth/registro.php') ?>">Regístrate</a></p>
-    <p class="demo">Cuentas demo: vecina@demo.pa · tecnico@demo.pa · admin@demo.pa (Demo1234)</p>
   </section>
 
   <aside class="login-image-grid" aria-label="Presentación de ServiBarrio">
