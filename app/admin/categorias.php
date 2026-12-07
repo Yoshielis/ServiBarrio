@@ -9,22 +9,27 @@ $aviso = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
-    $accion = $_POST['accion'] ?? '';
+    $accion = postString('accion');
 
     if ($accion === 'crear' || $accion === 'editar') {
-        $nombre = trim($_POST['nombre'] ?? '');
-        $descripcion = trim($_POST['descripcion'] ?? '');
-        $slug = trim($_POST['slug'] ?? '');
+        $nombre = trim(postString('nombre'));
+        $descripcion = trim(postString('descripcion'));
+        $slug = trim(postString('slug'));
         $parentId = (int) ($_POST['parent_id'] ?? 0);
         $orden = (int) ($_POST['orden'] ?? 0);
         $id = (int) ($_POST['id'] ?? 0);
 
         $v = (new Validador())->requerido('nombre', $nombre)->minimo('nombre', $nombre, 3);
         $errores += $v->errores();
+        if (mb_strlen($nombre) > 80) $errores['nombre'] = 'No puede superar 80 caracteres.';
+        if (mb_strlen($descripcion) > 255) $errores['descripcion'] = 'No puede superar 255 caracteres.';
+        if (mb_strlen($slug) > 100) $errores['slug'] = 'No puede superar 100 caracteres.';
+        if ($accion === 'editar' && $id <= 0) $errores['id'] = 'Categoría no válida.';
         if ($slug === '') {
             $slug = mb_strtolower(trim((string) preg_replace('/[^\p{L}\p{N}]+/u', '-', $nombre), '-'));
         }
         if ($slug === '') $errores['slug'] = 'Slug inválido.';
+        if (mb_strlen($slug) > 100) $errores['slug'] = 'No puede superar 100 caracteres.';
         if ($parentId === $id && $id > 0) $errores['parent_id'] = 'Una categoría no puede ser subcategoría de sí misma.';
         if ($parentId > 0) {
             $stParent = $pdo->prepare('SELECT id FROM categorias WHERE id = ?');
@@ -49,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$errores) {
             try {
-                if ($accion === 'editar' && $id > 0) {
+                if ($accion === 'editar') {
                     $pdo->prepare('UPDATE categorias SET nombre = ?, slug = ?, descripcion = ?, parent_id = ?, orden = ? WHERE id = ?')
                         ->execute([$nombre, $slug, $descripcion, $parentId ?: null, $orden, $id]);
                     $aviso = 'Categoría actualizada.';
@@ -66,17 +71,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($accion === 'alternar') {
         $cid = (int) ($_POST['id'] ?? 0);
-        $pdo->prepare('UPDATE categorias SET activa = 1 - activa WHERE id = ?')->execute([$cid]);
-        $aviso = 'Estado de la categoría actualizado.';
+        if ($cid > 0) {
+            $pdo->prepare('UPDATE categorias SET activa = 1 - activa WHERE id = ?')->execute([$cid]);
+            $aviso = 'Estado de la categoría actualizado.';
+        }
     }
 
     if ($accion === 'eliminar') {
         $cid = (int) ($_POST['id'] ?? 0);
-        // No se borra si hay profesionales; se mueven a sin categoría/subcategoría y se eliminan hijos sin profesionales.
-        $pdo->prepare('UPDATE profesionales SET categoria_id = NULL WHERE categoria_id = ?')->execute([$cid]);
-        $pdo->prepare('UPDATE categorias SET parent_id = NULL WHERE parent_id = ?')->execute([$cid]);
-        $pdo->prepare('DELETE FROM categorias WHERE id = ?')->execute([$cid]);
-        $aviso = 'Categoría eliminada.';
+        if ($cid <= 0) {
+            $errores['id'] = 'Categoría no válida.';
+        } else {
+            $pdo->beginTransaction();
+            try {
+                $stCategoria = $pdo->prepare('SELECT id FROM categorias WHERE id = ? FOR UPDATE');
+                $stCategoria->execute([$cid]);
+                if (!$stCategoria->fetchColumn()) {
+                    throw new RuntimeException('Categoría no encontrada.');
+                }
+
+                // No re-parentar profesionales ni subcategorías en silencio.
+                $stProf = $pdo->prepare('SELECT id FROM profesionales WHERE categoria_id = ? LIMIT 1 FOR UPDATE');
+                $stProf->execute([$cid]);
+                if ($stProf->fetchColumn()) {
+                    throw new RuntimeException('No se puede eliminar: tiene profesionales asignados.');
+                }
+                $stSub = $pdo->prepare('SELECT id FROM categorias WHERE parent_id = ? LIMIT 1 FOR UPDATE');
+                $stSub->execute([$cid]);
+                if ($stSub->fetchColumn()) {
+                    throw new RuntimeException('No se puede eliminar: tiene subcategorías.');
+                }
+
+                $pdo->prepare('DELETE FROM categorias WHERE id = ?')->execute([$cid]);
+                $pdo->commit();
+                $aviso = 'Categoría eliminada.';
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) { $pdo->rollBack(); }
+                $errores['nombre'] = $e->getMessage() !== '' ? $e->getMessage() : 'No se pudo eliminar la categoría.';
+            }
+        }
     }
 }
 

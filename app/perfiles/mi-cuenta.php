@@ -10,11 +10,11 @@ $errores = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
-    $accion = $_POST['accion'] ?? '';
+    $accion = postString('accion');
 
     if ($accion === 'perfil') {
-        $nombre = trim($_POST['nombre'] ?? '');
-        $v = (new Validador())->requerido('nombre', $nombre)->minimo('nombre', $nombre, 3);
+        $nombre = trim(postString('nombre'));
+        $v = (new Validador())->requerido('nombre', $nombre)->minimo('nombre', $nombre, 3)->maximo('nombre', $nombre, 120);
         if ($v->ok()) {
             $pdo->prepare('UPDATE usuarios SET nombre = ? WHERE id = ?')->execute([$nombre, $u['id']]);
             $_SESSION['usuario']['nombre'] = $nombre;
@@ -26,15 +26,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($accion === 'contacto') {
-        $campo = $_POST['campo'] ?? '';
-        $valor = trim($_POST['valor'] ?? '');
+        $campo = postString('campo');
+        $valor = trim(postString('valor'));
         if ($campo === 'email') {
-            $v = (new Validador())->requerido('email', $valor)->email('email', $valor);
+            $v = (new Validador())->requerido('email', $valor)->email('email', $valor)->maximo('email', $valor, 150);
             if ($v->ok() && Contacto::emailEnUso($valor, (int) $u['id'])) {
                 $errores['email'] = 'Ese correo ya está registrado.';
             }
         } elseif ($campo === 'telefono') {
-            $v = (new Validador())->requerido('telefono', $valor);
+            $v = (new Validador())->requerido('telefono', $valor)->maximo('telefono', $valor, 25);
         } else {
             $errores['campo'] = 'Campo no permitido.';
         }
@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($accion === 'confirmar') {
-        $r = Contacto::confirmar((int) $u['id'], trim($_POST['codigo'] ?? ''));
+        $r = Contacto::confirmar((int) $u['id'], trim(postString('codigo')));
         if ($r === true) {
             $mensajes[] = 'Cambio confirmado.';
             $st = $pdo->prepare('SELECT nombre, email, rol FROM usuarios WHERE id = ?');
@@ -65,8 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($accion === 'imagen_perfil') {
-        $imagenUrl = trim((string) ($_POST['imagen_url'] ?? ''));
-        $textoAlt = trim((string) ($_POST['texto_alt'] ?? ''));
+        $imagenUrl = trim(postString('imagen_url'));
+        $textoAlt = trim(postString('texto_alt'));
         $imagenSubida = null;
 
         try {
@@ -82,30 +82,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errores['imagen'] = 'La URL de imagen no es válida.';
         }
 
+        if ($imagenUrlNormalizada !== null && mb_strlen($imagenUrlNormalizada) > 500) {
+            $errores['imagen'] = 'La URL de imagen no puede superar 500 caracteres.';
+        }
+
         if (!$errores) {
             $imagen = $imagenSubida ?? $imagenUrlNormalizada;
             if ($imagen === null) {
                 $errores['imagen'] = 'Selecciona una imagen o indica una URL https.';
             } else {
                 if ($textoAlt === '') $textoAlt = (string) $u['nombre'];
-                $pdo->prepare('UPDATE usuarios SET imagen = ?, texto_alt = ? WHERE id = ?')
-                    ->execute([$imagen, mb_substr($textoAlt, 0, 160), $u['id']]);
-                Contacto::auditar((int) $u['id'], 'cambio_imagen_perfil');
-                $mensajes[] = 'Imagen de perfil actualizada.';
+                try {
+                    $pdo->prepare('UPDATE usuarios SET imagen = ?, texto_alt = ? WHERE id = ?')
+                        ->execute([$imagen, mb_substr($textoAlt, 0, 160), $u['id']]);
+                    Contacto::auditar((int) $u['id'], 'cambio_imagen_perfil');
+                    $mensajes[] = 'Imagen de perfil actualizada.';
+                } catch (PDOException $e) {
+                    if ($e->getCode() === '42S22') {
+                        $errores['imagen'] = 'La imagen de perfil no está disponible: falta aplicar la migración 2026_12_06_add_user_profile_images.';
+                    } else {
+                        throw $e;
+                    }
+                }
             }
         }
     }
 
     if ($accion === 'quitar_imagen_perfil') {
-        $pdo->prepare('UPDATE usuarios SET imagen = NULL, texto_alt = NULL WHERE id = ?')->execute([$u['id']]);
-        Contacto::auditar((int) $u['id'], 'quitar_imagen_perfil');
-        $mensajes[] = 'Imagen de perfil eliminada.';
+        try {
+            $pdo->prepare('UPDATE usuarios SET imagen = NULL, texto_alt = NULL WHERE id = ?')->execute([$u['id']]);
+            Contacto::auditar((int) $u['id'], 'quitar_imagen_perfil');
+            $mensajes[] = 'Imagen de perfil eliminada.';
+        } catch (PDOException $e) {
+            if ($e->getCode() === '42S22') {
+                $errores['imagen'] = 'La imagen de perfil no está disponible: falta aplicar la migración 2026_12_06_add_user_profile_images.';
+            } else {
+                throw $e;
+            }
+        }
     }
 
     if ($accion === 'password') {
-        $actual = $_POST['actual'] ?? '';
-        $nueva  = $_POST['nueva'] ?? '';
-        $nueva2 = $_POST['nueva2'] ?? '';
+        $actual = postString('actual');
+        $nueva  = postString('nueva');
+        $nueva2 = postString('nueva2');
         if (!password_verify($actual, Auth::hashActual())) {
             $errores['actual'] = 'La contraseña actual no es correcta.';
         } elseif (strlen($nueva) < 8) {
@@ -122,9 +142,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$st = $pdo->prepare('SELECT nombre, email, telefono, rol, creado_en, imagen, texto_alt FROM usuarios WHERE id = ?');
-$st->execute([$u['id']]);
+try {
+    $st = $pdo->prepare('SELECT nombre, email, telefono, rol, creado_en, imagen, texto_alt FROM usuarios WHERE id = ?');
+    $st->execute([$u['id']]);
+} catch (PDOException $e) {
+    if ($e->getCode() === '42S22') {
+        $st = $pdo->prepare('SELECT nombre, email, telefono, rol, creado_en FROM usuarios WHERE id = ?');
+        $st->execute([$u['id']]);
+    } else {
+        throw $e;
+    }
+}
 $perfil = $st->fetch();
+if ($perfil && !isset($perfil['imagen'])) {
+    $perfil['imagen'] = null;
+    $perfil['texto_alt'] = null;
+}
 $pendiente = Contacto::pendiente((int) $u['id']);
 
 $st = $pdo->prepare(
@@ -167,7 +200,7 @@ $historial = $st->fetchAll();
         <?= htmlspecialchars(ucfirst($perfil['rol'])) ?>
       </span>
       <span class="perfil-desde">
-        Miembro desde <?= htmlspecialchars(date('d/m/Y', strtotime($perfil['creado_en']))) ?>
+        Miembro desde <?= htmlspecialchars(hora_db((string) ($perfil['creado_en'] ?? ''), 'd/m/Y')) ?>
       </span>
     </div>
   </section>
@@ -391,7 +424,7 @@ $historial = $st->fetchAll();
                     <?php if ($h['detalle']): ?>
                       <span class="historial-detalle"><?= htmlspecialchars($h['detalle']) ?></span>
                     <?php endif; ?>
-                    <time><?= htmlspecialchars(date('d/m/Y · H:i', strtotime($h['creado_en']))) ?></time>
+                    <time><?= htmlspecialchars(hora_db((string) ($h['creado_en'] ?? ''), 'd/m/Y · H:i')) ?></time>
                   </div>
                 </li>
               <?php endforeach; ?>

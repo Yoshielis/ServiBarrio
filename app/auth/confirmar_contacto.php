@@ -11,7 +11,7 @@ $listo = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
-    $codigo = trim($_POST['codigo'] ?? '');
+    $codigo = trim(postString('codigo'));
 
     if (!preg_match('/^\d{6}$/', $codigo)) {
         $error = 'Escribe el código de 6 dígitos.';

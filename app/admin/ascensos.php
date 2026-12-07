@@ -11,28 +11,43 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $aid = (int) ($_POST['id'] ?? 0);
-    $decision = $_POST['decision'] ?? '';
-    $nota = trim($_POST['nota'] ?? '');
+    $decision = postString('decision');
+    $nota = trim(postString('nota'));
 
-    $st = $pdo->prepare('SELECT * FROM ascensos WHERE id = ? AND estado = ?');
-    $st->execute([$aid, 'pendiente']);
-    $a = $st->fetch();
-
-    if ($a && $decision === 'rechazado' && $nota === '') {
+    if ($aid <= 0 || !in_array($decision, ['aprobado','rechazado'], true)) {
+        $error = 'Decisión no válida.';
+    } elseif ($decision === 'rechazado' && $nota === '') {
         $error = 'El motivo es obligatorio al rechazar.';
-    } elseif ($a && in_array($decision, ['aprobado','rechazado'], true)) {
+    } elseif (mb_strlen($nota) > 255) {
+        $error = 'La nota no puede superar 255 caracteres.';
+    } else {
         $pdo->beginTransaction();
-        $pdo->prepare(
-            'UPDATE ascensos SET estado = ?, revisado_por = ?, revisado_en = NOW(), nota_admin = ? WHERE id = ?'
-        )->execute([$decision, $u['id'], $nota, $aid]);
+        try {
+            $st = $pdo->prepare('SELECT * FROM ascensos WHERE id = ? AND estado = ? FOR UPDATE');
+            $st->execute([$aid, 'pendiente']);
+            $a = $st->fetch();
 
-        if ($decision === 'aprobado') {
-            $pdo->prepare('UPDATE profesionales SET nivel = ?, nivel_actualizado_en = CURDATE() WHERE id = ?')
-                ->execute([(int) $a['nivel_solicitado'], (int) $a['profesional_id']]);
+            if (!$a) {
+                throw new RuntimeException('El ascenso no existe o ya fue revisado.');
+            }
+
+            $pdo->prepare(
+                'UPDATE ascensos SET estado = ?, revisado_por = ?, revisado_en = NOW(), nota_admin = ? WHERE id = ?'
+            )->execute([$decision, $u['id'], $nota, $aid]);
+
+            if ($decision === 'aprobado') {
+                $pdo->prepare('UPDATE profesionales SET nivel = ?, nivel_actualizado_en = ? WHERE id = ?')
+                    ->execute([(int) $a['nivel_solicitado'], date('Y-m-d'), (int) $a['profesional_id']]);
+            }
+            Contacto::auditar((int) $u['id'], 'ascenso_' . $decision, 'ascenso ' . $aid);
+            $pdo->commit();
+            $aviso = 'Ascenso ' . $decision . '.';
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) { $pdo->rollBack(); }
+            $error = $e->getMessage() === 'El ascenso no existe o ya fue revisado.'
+                ? $e->getMessage()
+                : 'No se pudo procesar el ascenso.';
         }
-        $pdo->commit();
-        Contacto::auditar((int) $u['id'], 'ascenso_' . $decision, 'ascenso ' . $aid);
-        $aviso = 'Ascenso ' . $decision . '.';
     }
 }
 

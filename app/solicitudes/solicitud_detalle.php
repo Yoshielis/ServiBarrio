@@ -32,7 +32,7 @@ $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
-    $accion = $_POST['accion'] ?? '';
+    $accion = postString('accion');
 
     if ($accion === 'pagar' && $esVecino && !$s['orden_id'] && $s['monto_acordado'] !== null
         && !in_array($s['estado'], ['cancelada', 'completada'], true)) {
@@ -55,26 +55,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($accion === 'cancelar' && $esVecino && in_array($s['estado'], ['pendiente','aceptada'], true)) {
-        if ($s['orden_id'] && in_array($s['estado_pago'], ['retenido','liberado'], true)) {
-            // Si ya había dinero comprometido, se devuelve al cancelar.
-            Pago::reembolsar((int) $s['orden_id'], 'Solicitud cancelada por el vecino');
-        } elseif ($s['orden_id'] && $s['estado_pago'] === 'pendiente') {
-            $pdo->prepare("UPDATE ordenes_pago SET estado = 'cancelado' WHERE id = ? AND estado = 'pendiente'")
-                ->execute([(int) $s['orden_id']]);
+        if (Pago::cancelarSolicitud($id, 'Solicitud cancelada por el vecino')) {
+            $aviso = 'Solicitud cancelada.';
+        } else {
+            $error = 'No se pudo cancelar la solicitud. Recarga e inténtalo de nuevo.';
         }
-        $pdo->prepare('UPDATE solicitudes SET estado = ? WHERE id = ?')->execute(['cancelada', $id]);
-        $aviso = 'Solicitud cancelada.';
     }
 
     if ($accion === 'aceptar' && $esProf && $s['estado'] === 'pendiente') {
-        $monto = (float) str_replace(',', '.', trim($_POST['monto'] ?? ''));
-        if ($monto <= 0 || $monto > 100000) {
-            $error = 'Indica un monto acordado válido, mayor que 0 y menor que 100000.';
+        $montoStr = trim(postString('monto'));
+        if (!preg_match('/^\d+(\.\d{1,2})?$/', $montoStr)) {
+            $error = 'Monto inválido. Usa formato 123.45 (máx. 2 decimales).';
         } else {
-            $pdo->prepare(
-                'UPDATE solicitudes SET estado = ?, monto_acordado = ? WHERE id = ? AND estado = ?'
-            )->execute(['aceptada', $monto, $id, 'pendiente']);
-            $aviso = 'Solicitud aceptada. Monto acordado: $' . number_format($monto, 2) . '.';
+            $monto = round((float) $montoStr, 2);
+            if ($monto <= 0 || $monto > 100000) {
+                $error = 'Monto fuera de rango (0.01 - 100000).';
+            } else {
+                $pdo->prepare(
+                    'UPDATE solicitudes SET estado = ?, monto_acordado = ? WHERE id = ? AND estado = ?'
+                )->execute(['aceptada', $monto, $id, 'pendiente']);
+                $aviso = 'Solicitud aceptada. Monto acordado: $' . number_format($monto, 2) . '.';
+            }
         }
     }
 
@@ -85,13 +86,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($accion === 'resena' && $esVecino && $s['estado'] === 'completada') {
         $cal = (int) ($_POST['calificacion'] ?? 0);
-        $com = trim($_POST['comentario'] ?? '');
+        $com = trim(postString('comentario'));
         if ($cal < 1 || $cal > 5) {
             $error = 'Elige entre 1 y 5 estrellas.';
         } else {
-            $imagenUrl = trim($_POST['imagen_url'] ?? '');
+            $imagenUrl = trim(postString('imagen_url'));
             $imagen = Imagen::normalizar($imagenUrl);
-            $textoAlt = trim($_POST['texto_alt'] ?? '');
+            $textoAlt = trim(postString('texto_alt'));
             try {
                 if (isset($_FILES['imagen'])) {
                     $subida = Imagen::guardar($_FILES['imagen'], 'resenas');
@@ -104,6 +105,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if ($imagenUrl !== '' && $imagen === null && $error === '') {
                 $error = 'URL de imagen no válida.';
+            }
+            if ($imagen !== null && mb_strlen($imagen) > 500) {
+                $error = 'La URL o ruta de imagen no puede superar 500 caracteres.';
             }
 
             if ($error === '') {
@@ -188,9 +192,9 @@ else              require __DIR__ . '/../../resources/partials/nav_vecino.php';
 
     <?php if ($esProf && $s['estado'] === 'pendiente'): ?>
       <label class="monto-acuerdo">Monto acordado (USD)
-        <input type="number" name="monto" min="0.01" max="100000" step="0.01"
+        <input type="text" name="monto" inputmode="decimal" pattern="\d+(\.\d{1,2})?"
                value="<?= $s['monto_acordado'] !== null ? htmlspecialchars((string) $s['monto_acordado'], ENT_QUOTES, 'UTF-8') : '' ?>"
-               placeholder="Ej. 45.00">
+               placeholder="Ej. 45.00" title="Formato: 123.45 (máx. 2 decimales)" required>
       </label>
       <button class="btn" name="accion" value="aceptar">Aceptar con este monto</button>
       <button class="btn secundario" name="accion" value="rechazar">Rechazar</button>

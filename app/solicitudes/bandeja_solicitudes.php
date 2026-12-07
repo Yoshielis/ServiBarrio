@@ -60,7 +60,7 @@ $solicitudes = $st->fetchAll();
             </div>
             <p class="solicitud-card-description"><?= htmlspecialchars(mb_strimwidth($s['descripcion'], 0, 180, '…'), ENT_QUOTES, 'UTF-8') ?></p>
             <div class="solicitud-card-footer">
-              <small>Enviada el <?= htmlspecialchars(date('d/m/Y H:i', strtotime($s['creado_en'])), ENT_QUOTES, 'UTF-8') ?></small>
+              <small>Enviada el <?= htmlspecialchars(hora_db((string) ($s['creado_en'] ?? ''), 'd/m/Y H:i'), ENT_QUOTES, 'UTF-8') ?></small>
               <span class="solicitud-card-action">Ver solicitud <span aria-hidden="true">→</span></span>
             </div>
           </a>

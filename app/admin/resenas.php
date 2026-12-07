@@ -10,17 +10,19 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Auth::validarCsrf($_POST['csrf'] ?? null);
     $rid = (int) ($_POST['id'] ?? 0);
-    $decision = $_POST['decision'] ?? '';
+    $decision = postString('decision');
 
     if (!in_array($decision, ['publicar', 'ocultar'], true)) {
         $error = 'Acción no válida.';
     } else {
         $estado = $decision === 'publicar' ? 'publicada' : 'oculta';
-        $st = $pdo->prepare('UPDATE resenas SET estado = ? WHERE id = ?');
-        $st->execute([$estado, $rid]);
-        if ($st->rowCount() === 0) {
+        $st = $pdo->prepare('SELECT id FROM resenas WHERE id = ?');
+        $st->execute([$rid]);
+        if (!$st->fetchColumn()) {
             $error = 'La reseña no existe.';
         } else {
+            $pdo->prepare('UPDATE resenas SET estado = ? WHERE id = ?')
+                ->execute([$estado, $rid]);
             $aviso = $decision === 'publicar'
                 ? 'Reseña publicada en el perfil del profesional.'
                 : 'Reseña ocultada.';
@@ -111,7 +113,7 @@ $estadosResena = [
 
         <div class="resena-admin-meta">
           <span>Vecino: <strong><?= htmlspecialchars((string) $r['vecino'], ENT_QUOTES, 'UTF-8') ?></strong></span>
-          <time><?= htmlspecialchars((string) $r['creado_en'], ENT_QUOTES, 'UTF-8') ?></time>
+          <time><?= htmlspecialchars(hora_db((string) ($r['creado_en'] ?? ''), 'd/m/Y H:i'), ENT_QUOTES, 'UTF-8') ?></time>
           <span class="estado <?= htmlspecialchars($estadoResena[1], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($estadoResena[0], ENT_QUOTES, 'UTF-8') ?></span>
         </div>
 

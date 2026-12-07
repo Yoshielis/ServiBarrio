@@ -4,7 +4,7 @@ require_once __DIR__ . '/core/bootstrap.php';
 
 $pdo = Database::get();
 $categorias = $pdo->query(
-    'SELECT id, nombre FROM categorias WHERE parent_id IS NULL ORDER BY orden, nombre'
+    'SELECT id, nombre FROM categorias WHERE parent_id IS NULL AND activa = 1 ORDER BY orden, nombre'
 )->fetchAll();
 ?>
 <!doctype html>

@@ -21,7 +21,7 @@ if (!$s || ((int) $s['usuario_id'] !== (int) $u['id'] && $u['rol'] !== 'admin'))
 
 $errores = [];
 $aviso = '';
-$motivo = trim($_POST['motivo'] ?? '');
+$motivo = trim(postString('motivo'));
 
 // Un reclamo requiere pago simulado retenido o ya liberado.
 $pagoReclamable = !empty($s['orden_id']) && in_array($s['estado_pago'] ?? '', ['retenido', 'liberado'], true);

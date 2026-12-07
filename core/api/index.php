@@ -21,23 +21,6 @@ function entrada(): array
     return $d;
 }
 
-/** Al cancelar una solicitud, deja el pago en un estado coherente. */
-function cancelarOrdenDeSolicitud(PDO $pdo, int $solicitudId): void
-{
-    $st = $pdo->prepare('SELECT id, estado FROM ordenes_pago WHERE solicitud_id = ?');
-    $st->execute([$solicitudId]);
-    $o = $st->fetch();
-    if (!$o) {
-        return;
-    }
-    if (in_array($o['estado'], ['retenido', 'liberado'], true)) {
-        Pago::reembolsar((int) $o['id'], 'Solicitud #' . $solicitudId . ' cancelada');
-    } elseif ($o['estado'] === 'pendiente') {
-        $pdo->prepare("UPDATE ordenes_pago SET estado = 'cancelado' WHERE id = ? AND estado = 'pendiente'")
-            ->execute([(int) $o['id']]);
-    }
-}
-
 $metodo  = $_SERVER['REQUEST_METHOD'];
 $ruta    = trim($_SERVER['PATH_INFO'] ?? '', '/');
 $partes  = $ruta === '' ? [] : explode('/', $ruta);
@@ -48,10 +31,10 @@ $recurso = $partes[0] ?? '';
 $idProvisto = array_key_exists(1, $partes);
 $idInvalido = $idProvisto && ($partes[1] === '' || !ctype_digit($partes[1]));
 $id      = $idProvisto && !$idInvalido ? (int) $partes[1] : null;
-$pdo     = Database::get();
-$auth    = Auth::usuarioApi();
 
 try {
+    $pdo  = Database::get();
+    $auth = Auth::usuarioApi();
     switch ($recurso) {
 
         case 'auth':
@@ -79,13 +62,15 @@ try {
             if ($idInvalido) responder(404, ['error' => 'Profesional no encontrado.']);
 
             if ($metodo === 'GET' && $id === null) {
-                $q = trim($_GET['q'] ?? '');
-                $categoria = (int) ($_GET['categoria'] ?? 0);
+                $q = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+                $categoriaRaw = $_GET['categoria'] ?? 0;
+                $categoria = is_string($categoriaRaw) || is_int($categoriaRaw) ? (int) $categoriaRaw : 0;
                 $sql = 'SELECT p.id, u.nombre, c.nombre AS categoria, p.nivel, p.zona, COALESCE((SELECT MIN(s.precio) FROM servicios s WHERE s.profesional_id = p.id AND s.activo = 1), 0.00) AS tarifa_desde
                           FROM profesionales p
                           JOIN usuarios u   ON u.id = p.usuario_id
                           JOIN categorias c ON c.id = p.categoria_id
-                         WHERE p.estado = \'publicado\' AND u.activo = 1 AND u.email_confirmado = 1';
+                         WHERE p.estado = \'publicado\' AND u.activo = 1 AND u.email_confirmado = 1
+                           AND p.categoria_id IS NOT NULL AND c.activa = 1';
                 $params = [];
                 if ($q !== '') {
                     $sql .= ' AND (u.nombre LIKE ? OR c.nombre LIKE ? OR p.zona LIKE ?)';
@@ -109,7 +94,8 @@ try {
                        JOIN usuarios u   ON u.id = p.usuario_id
                        JOIN categorias c ON c.id = p.categoria_id
                       WHERE p.id = ? AND p.estado = \'publicado\'
-                        AND u.activo = 1 AND u.email_confirmado = 1'
+                        AND u.activo = 1 AND u.email_confirmado = 1
+                        AND p.categoria_id IS NOT NULL AND c.activa = 1'
                 );
                 $st->execute([$id]);
                 $p = $st->fetch();
@@ -179,8 +165,17 @@ try {
                 if ($errores) responder(422, ['errores' => $errores]);
 
                 $profesionalId = (int) $profesionalIdRaw;
-                $st = $pdo->prepare('SELECT id FROM profesionales WHERE id = ? AND estado = ?');
-                $st->execute([$profesionalId, 'publicado']);
+                $st = $pdo->prepare(
+                    'SELECT p.id
+                       FROM profesionales p
+                       JOIN usuarios u   ON u.id = p.usuario_id
+                       JOIN categorias c ON c.id = p.categoria_id
+                      WHERE p.id = ? AND p.estado = \'publicado\'
+                        AND p.acepta_solicitudes = 1
+                        AND u.activo = 1 AND u.email_confirmado = 1
+                        AND p.categoria_id IS NOT NULL AND c.activa = 1'
+                );
+                $st->execute([$profesionalId]);
                 if (!$st->fetch()) responder(422, ['errores' => ['profesional_id' => 'Profesional no disponible.']]);
 
                 $pdo->prepare(
@@ -193,11 +188,35 @@ try {
 
             if ($metodo === 'PATCH' && $id !== null) {
                 $d = entrada();
-                $estado = $d['estado'] ?? '';
+                $estado = is_string($d['estado'] ?? null) ? $d['estado'] : '';
                 $validos = ['aceptada','completada','cancelada'];
                 if (!in_array($estado, $validos, true)) {
                     responder(422, ['errores' => ['estado' => 'Estado no válido.']]);
                 }
+
+                $montoAcordado = null;
+                if ($estado === 'aceptada') {
+                    $montoRaw = $d['monto_acordado'] ?? null;
+                    $montoValido = false;
+                    if (is_int($montoRaw) || is_float($montoRaw)) {
+                        $montoAcordado = (float) $montoRaw;
+                        $montoValido = is_finite($montoAcordado)
+                            && round($montoAcordado, 2) === $montoAcordado;
+                    } elseif (is_string($montoRaw)) {
+                        $montoStr = trim($montoRaw);
+                        if (preg_match('/^\d+(\.\d{1,2})?$/', $montoStr)) {
+                            $montoAcordado = round((float) $montoStr, 2);
+                            $montoValido = true;
+                        }
+                    }
+                    if (!$montoValido || $montoAcordado === null
+                        || $montoAcordado < 0.01 || $montoAcordado > 100000) {
+                        responder(422, ['errores' => [
+                            'monto_acordado' => 'Indica un monto numérico entre 0.01 y 100000 con máximo 2 decimales.',
+                        ]]);
+                    }
+                }
+
                 $st = $pdo->prepare(
                     'SELECT s.usuario_id, s.estado, p.usuario_id AS prof_usuario FROM solicitudes s
                        JOIN profesionales p ON p.id = s.profesional_id WHERE s.id = ?'
@@ -220,9 +239,13 @@ try {
                 if (!$permitido) responder(403, ['error' => 'Sin permisos para ese cambio.']);
 
                 if ($estado === 'cancelada') {
-                    cancelarOrdenDeSolicitud($pdo, $id);
+                    Pago::cancelarSolicitud($id, 'Solicitud #' . $id . ' cancelada', $auth['rol'] === 'admin');
+                } elseif ($estado === 'aceptada') {
+                    $pdo->prepare('UPDATE solicitudes SET estado = ?, monto_acordado = ? WHERE id = ?')
+                        ->execute(['aceptada', $montoAcordado, $id]);
+                } else {
+                    $pdo->prepare('UPDATE solicitudes SET estado = ? WHERE id = ?')->execute([$estado, $id]);
                 }
-                $pdo->prepare('UPDATE solicitudes SET estado = ? WHERE id = ?')->execute([$estado, $id]);
                 responder(200, ['data' => ['id' => $id, 'estado' => $estado]]);
             }
 
@@ -237,9 +260,7 @@ try {
                 if ($s['estado'] === 'completada') {
                     responder(409, ['error' => 'Una solicitud completada no se puede cancelar.']);
                 }
-                cancelarOrdenDeSolicitud($pdo, $id);
-                // Desactivación lógica: se conserva el historial
-                $pdo->prepare('UPDATE solicitudes SET estado = ? WHERE id = ?')->execute(['cancelada', $id]);
+                Pago::cancelarSolicitud($id, 'Solicitud #' . $id . ' cancelada');
                 responder(200, ['data' => ['id' => $id, 'estado' => 'cancelada']]);
             }
             responder(405, ['error' => 'Método no permitido.']);
